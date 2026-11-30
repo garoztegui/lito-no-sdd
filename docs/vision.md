@@ -81,6 +81,9 @@ con acceso para un único administrador. Debe ser cómoda de usar desde el celul
   la base de datos.
 - Los permisos administrativos deben comprobarse tanto en el servidor como en la
   base de datos.
+- En la configuración de la aplicación, el administrador puede mostrar u ocultar
+  «Jugar a ser Lito» a los clientes. El juego está habilitado inicialmente y el
+  administrador siempre puede jugar.
 
 ## Propuestas técnicas iniciales
 

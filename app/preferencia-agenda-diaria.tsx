@@ -2,6 +2,7 @@
 
 import { createBrowserClient } from '@supabase/ssr';
 import { useEffect, useState, type FormEvent } from 'react';
+import PreferenciaJuego from './preferencia-juego';
 
 export default function PreferenciaAgendaDiaria() {
   const [valor, setValor] = useState<boolean | null>(null);
@@ -55,6 +56,7 @@ export default function PreferenciaAgendaDiaria() {
       {valor !== null && <label className="configuracion-aplicacion-opcion"><input type="checkbox" checked={valor} disabled={ocupado} onChange={evento => { setValor(evento.target.checked); setMensaje(''); setError(''); }} /> Enviar agenda diaria por mail</label>}
       {valor !== null && <label>Hora de envío de la agenda diaria (Montevideo)<input type="time" value={hora} required disabled={ocupado} onChange={evento => { setHora(evento.target.value); setMensaje(''); setError(''); }} /></label>}
       {valor !== null && <label className="configuracion-aplicacion-opcion"><input type="checkbox" checked={solicitudes} disabled={ocupado} onChange={evento => { setSolicitudes(evento.target.checked); setMensaje(''); setError(''); }} /> Recibir emails de nuevas solicitudes</label>}
+      <PreferenciaJuego />
       {valor !== null && <button type="submit" disabled={ocupado}>GUARDAR</button>}
       {error && <p role="alert">{error}</p>}
       {mensaje && <p role="status">{mensaje}</p>}
