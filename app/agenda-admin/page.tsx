@@ -8,6 +8,7 @@ import Bloqueos from './bloqueos';
 import Servicios from './servicios';
 import MenuAdmin from '../menu-admin';
 import { mensajeGestion } from './mensajes-gestion';
+import BotonEnviarAgenda from './boton-enviar-agenda';
 
 const formato = new Intl.DateTimeFormat('es-UY', {
   timeZone: 'America/Montevideo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
@@ -87,6 +88,7 @@ export default async function AgendaAdmin({ searchParams }: { searchParams: Prom
     {mensaje && parametros.resultado !== 'horario_ocupado' && <p role="status">{mensaje}</p>}
     {error ? <><p role="alert">No se pudo cargar la agenda. Intentá nuevamente.</p><a href="/agenda-admin?seccion=agenda">Reintentar</a></> : <>
       <p><a href="/agenda-admin/exportar">Descargar agenda en Excel</a></p>
+      <BotonEnviarAgenda />
       <section className="calendario-admin" aria-label="Calendario mensual">
         <div className="calendario-encabezado"><a href={`/agenda-admin?seccion=agenda&mes=${mesRelativo(-1)}`}>Mes anterior</a><h2>{tituloMes}</h2><a href={`/agenda-admin?seccion=agenda&mes=${mesRelativo(1)}`}>Mes siguiente</a></div>
         <p>Los días indican si tienen reservas activas o completadas. Horarios de Montevideo.</p>
