@@ -7,6 +7,7 @@ import Disponibilidad from './disponibilidad';
 import Bloqueos from './bloqueos';
 import Servicios from './servicios';
 import MenuAdmin from '../menu-admin';
+import { mensajeGestion } from './mensajes-gestion';
 
 const formato = new Intl.DateTimeFormat('es-UY', {
   timeZone: 'America/Montevideo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
@@ -14,18 +15,9 @@ const formato = new Intl.DateTimeFormat('es-UY', {
 
 type Cita = { id: string; inicio: string; servicio: string; estado: string; nombre: string; email: string | null; telefono: string | null; sexo: string | null; completada?: boolean; invitado?: boolean };
 
-const mensajes: Record<string, string> = {
-  aceptada: 'Solicitud aceptada. La cita quedó confirmada.',
-  rechazada: 'Solicitud rechazada. El horario vuelve a estar disponible.',
-  propuesta: 'Propuesta de horario registrada.',
-  horario_ocupado: 'El horario elegido no está disponible. Elegí otro.',
-  cancelada: 'La solicitud venció y se canceló. El horario quedó disponible.',
-  ya_resuelta: 'La solicitud ya no está pendiente. Actualizá la agenda.',
-  error: 'No se pudo actualizar la solicitud. Intentá nuevamente.',
-};
-
 export default async function AgendaAdmin({ searchParams }: { searchParams: Promise<{ seccion?: string; resultado?: string; citaId?: string; nuevoInicioLocal?: string; mes?: string; dia?: string }> }) {
   const parametros = await searchParams;
+  const mensaje = mensajeGestion(parametros.resultado);
   const almacenamiento = await cookies();
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
     cookies: { getAll: () => almacenamiento.getAll(), setAll: () => {} },
@@ -92,8 +84,9 @@ export default async function AgendaAdmin({ searchParams }: { searchParams: Prom
   const primerDia = (new Date(Date.UTC(anio, numeroMes - 1, 1)).getUTCDay() + 6) % 7;
   const tituloMes = new Intl.DateTimeFormat('es-UY', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(anio, numeroMes - 1, 1)));
   return <main className="container"><h1>Agenda administrativa</h1><BotonVolver href="/agenda-admin">Volver a administración</BotonVolver>
-    {parametros.resultado && parametros.resultado !== 'horario_ocupado' && mensajes[parametros.resultado] && <p role="status">{mensajes[parametros.resultado]}</p>}
+    {mensaje && parametros.resultado !== 'horario_ocupado' && <p role="status">{mensaje}</p>}
     {error ? <><p role="alert">No se pudo cargar la agenda. Intentá nuevamente.</p><a href="/agenda-admin?seccion=agenda">Reintentar</a></> : <>
+      <p><a href="/agenda-admin/exportar">Descargar agenda en Excel</a></p>
       <section className="calendario-admin" aria-label="Calendario mensual">
         <div className="calendario-encabezado"><a href={`/agenda-admin?seccion=agenda&mes=${mesRelativo(-1)}`}>Mes anterior</a><h2>{tituloMes}</h2><a href={`/agenda-admin?seccion=agenda&mes=${mesRelativo(1)}`}>Mes siguiente</a></div>
         <p>Los días indican si tienen reservas activas o completadas. Horarios de Montevideo.</p>
@@ -111,7 +104,7 @@ export default async function AgendaAdmin({ searchParams }: { searchParams: Prom
         {citasDia.length === 0 ? <p>No hay reservas para este día.</p> : errorClientes ? <><p role="alert">No se pudieron cargar los datos de los clientes. Intentá nuevamente.</p><a href={`/agenda-admin?seccion=agenda&mes=${mes}&dia=${dia}`}>Reintentar</a></> : <div className="tabla-clientes-contenedor" tabIndex={0} role="region" aria-label="Desplazar tabla de reservas">
           <table className="tabla-clientes tabla-reservas" aria-label="Reservas del día"><thead><tr><th scope="col">Hora</th><th scope="col">Nombre completo</th><th scope="col">Servicio</th><th scope="col">Estado</th></tr></thead>
             <tbody>{citasDia.map(cita => <tr key={cita.id}><td><time dateTime={cita.inicio}>{formato.format(new Date(cita.inicio))}</time></td><td>{cita.completada ? <>{cita.nombre}{cita.invitado && ' (usuario no registrado)'}</> : <DatosClienteModal cliente={{ id: invitados.has(cita.id) ? null : clientesPorEmail.get(cita.email!)!, nombre: cita.nombre, email: cita.email, telefono: cita.telefono, sexo: cita.sexo }} />}</td><td>{cita.servicio}</td><td>
-              {cita.completada ? <span>Completada</span> : <GestionarCita key={`${cita.id}:${cita.estado}:${parametros.citaId === cita.id && parametros.resultado === 'horario_ocupado' ? Date.now() : ''}`} citaId={cita.id} nombre={cita.nombre} estado={cita.estado} dia={dia} fechaAnterior={parametros.citaId === cita.id ? parametros.nuevoInicioLocal : undefined} error={parametros.resultado === 'horario_ocupado' && parametros.citaId === cita.id ? mensajes.horario_ocupado : undefined} />}
+              {cita.completada ? <span>Completada</span> : <GestionarCita key={`${cita.id}:${cita.estado}:${parametros.citaId === cita.id && parametros.resultado === 'horario_ocupado' ? Date.now() : ''}`} citaId={cita.id} nombre={cita.nombre} estado={cita.estado} dia={dia} fechaAnterior={parametros.citaId === cita.id ? parametros.nuevoInicioLocal : undefined} error={parametros.resultado === 'horario_ocupado' && parametros.citaId === cita.id ? mensaje : undefined} />}
             </td></tr>)}</tbody>
           </table>
         </div>}

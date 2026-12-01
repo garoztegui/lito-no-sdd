@@ -22,6 +22,7 @@ export async function cancelarDesdeAgenda(citaId: string, motivo: string) {
 }
 
 function destinoAgenda(formData: FormData, parametros: URLSearchParams) {
+  if (formData.get('origen') === 'pendientes') return `/agenda-admin/pendientes?${parametros}`;
   const dia = formData.get('diaAgenda');
   if (typeof dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dia)) {
     parametros.set('mes', dia.slice(0, 7));
@@ -58,6 +59,7 @@ async function resolverSolicitud(formData: FormData, decision: 'aceptar' | 'rech
       : data === 'cancelada' ? 'cancelada'
         : 'ya_resuelta';
   revalidatePath('/agenda-admin');
+  revalidatePath('/agenda-admin/pendientes');
   revalidatePath('/');
   redirect(destinoAgenda(formData, new URLSearchParams({ resultado })));
 }
@@ -96,6 +98,7 @@ export async function proponerHorario(formData: FormData) {
     : data === 'cancelada' ? 'cancelada'
       : data === 'horario_no_disponible' || data === 'horario_invalido' ? 'horario_ocupado' : 'ya_resuelta';
   revalidatePath('/agenda-admin');
+  revalidatePath('/agenda-admin/pendientes');
   const parametros = resultado === 'horario_ocupado'
     ? new URLSearchParams({ resultado, citaId, nuevoInicioLocal })
     : new URLSearchParams({ resultado });

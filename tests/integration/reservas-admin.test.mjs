@@ -22,6 +22,9 @@ test('administradores reservan para clientes y personas sin cuenta, con controle
     set local role authenticated;
     select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000009962',true);
     do $$ begin
+      if has_column_privilege(current_user, 'public.citas', 'estado', 'INSERT') then
+        raise exception 'El cliente puede elegir el estado inicial de la cita';
+      end if;
       begin perform public.reservar_cita_administrador(current_setting('test.slot')::timestamptz,'Espalda',null,'Invitado',null,null,null); raise exception 'cliente autorizado'; exception when insufficient_privilege then null; end;
     end $$;
     select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000009961',true);

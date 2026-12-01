@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
 import './juego-lito.css';
+import SaltarContracturados from './saltar-contracturados';
 
 const posiciones = [
   { left: '53%', top: '71%' }, { left: '70%', top: '70%' },
@@ -11,6 +12,21 @@ const posiciones = [
 ];
 
 export default function JuegoLito() {
+  const [juego, setJuego] = useState<'nudo' | 'saltar' | null>(null);
+  if (juego) return <>
+    <button type="button" className="volver-menu volver-juegos" onClick={() => setJuego(null)}>Volver a elegir juego</button>
+    {juego === 'nudo' ? <AtrapaElNudo /> : <SaltarContracturados />}
+  </>;
+  return <section className="juego-lito" aria-label="Elegir juego">
+    <h2>Elegí un juego</h2>
+    <div className="juego-eleccion">
+      <button type="button" onClick={() => setJuego('nudo')}>Atrapa el nudo</button>
+      <button type="button" onClick={() => setJuego('saltar')}>Saltar contracturados</button>
+    </div>
+  </section>;
+}
+
+function AtrapaElNudo() {
   const [estado, setEstado] = useState<'inicio' | 'jugando' | 'terminado'>('inicio');
   const [puntos, setPuntos] = useState(0);
   const [segundos, setSegundos] = useState(15);
