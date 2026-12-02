@@ -82,16 +82,30 @@ Para trabajar con un proyecto alojado, consultá `npx supabase --help` y la [gu�
 
 Los correos de bienvenida y de eventos de citas los envía la aplicación con **Nodemailer y Gmail**. Esta configuración es independiente de Google OAuth y del SMTP de Supabase Auth.
 
-1. Elegí la cuenta Gmail remitente y activá la verificación en dos pasos si es necesario.
-2. Creá una [contraseña de aplicación de Google](https://support.google.com/accounts/answer/185833) para el envío. Google puede no ofrecer esta opción para algunas cuentas.
-3. Configurá `GMAIL_USER` con la dirección remitente y `GMAIL_APP_PASSWORD` con esa contraseña en el entorno que enviará correos. Para notificaciones de citas también necesitás `SUPABASE_SECRET_KEY` del mismo proyecto Supabase.
-4. En Vercel configurá las variables como variables de entorno de servidor. Probá el envío con cuentas y datos de prueba, y revisá los logs del servidor si falla. El remitente se presenta como `LITO masajes & fisioterapia`.
+Para cambiar la cuenta remitente de producción:
+
+1. Iniciá sesión en la cuenta Gmail del negocio y activá la verificación en dos pasos en **Cuenta de Google → Seguridad**.
+2. Abrí [Contraseñas de aplicaciones](https://myaccount.google.com/apppasswords), creá una para LITO Reservas y copiala. Si la opción no está disponible, comprobá que usás la cuenta correcta y que la verificación en dos pasos esté activada; algunas cuentas administradas o con determinadas opciones de seguridad no pueden crearla. Consultá la [ayuda de Google](https://support.google.com/accounts/answer/185833).
+3. En Vercel, abrí el proyecto `lito-reservas` y entrá en **Settings → Environment Variables**. Editá las variables para **Production**: `GMAIL_USER` con la dirección remitente y `GMAIL_APP_PASSWORD` con la contraseña de aplicación. Mantené la contraseña privada y fuera del repositorio. Para notificaciones de citas también necesitás `SUPABASE_SECRET_KEY` del mismo proyecto Supabase.
+4. Guardá los cambios y, en **Deployments**, hacé **Redeploy** del despliegue de producción autorizado para que utilice las nuevas variables.
+5. Probá el envío con cuentas y datos de prueba. Una vez confirmado, revocá la contraseña de aplicación anterior si ya no se necesita. El remitente se presenta como `LITO masajes & fisioterapia`.
 
 El correo de bienvenida y las notificaciones de citas registran sus intentos: **no hay reintento automático** después de un fallo. No pruebes repetidamente con datos reales. Mailpit captura correos de Auth del Supabase local; no intercepta los mensajes enviados directamente por Nodemailer a Gmail. Si se habilitan confirmaciones o recuperación de contraseña de Supabase Auth en otro entorno, su envío SMTP se configura por separado en Auth.
 
 ## Ingreso con Google
 
 El acceso con Google usa OAuth a través de Supabase. En el primer ingreso LITO toma el email y, si Google lo proporciona, el nombre; solicita en un modal los campos obligatorios faltantes. Las credenciales OAuth **no son** la contraseña de aplicación de Gmail.
+
+### Cambiar la cuenta de Google que administra el acceso
+
+1. En Supabase, abrí el proyecto `lito-reservas-v2` y buscá **Authentication → Sign In / Providers → Google**. Copiá la Callback URL para usarla en Google Cloud.
+2. Iniciá sesión en [Google Cloud Console](https://console.cloud.google.com/) con la nueva cuenta del negocio y elegí o creá el proyecto de LITO. En el menú, entrá en **APIs y servicios → Pantalla de consentimiento de OAuth** para abrir Google Auth Platform.
+3. Configurá la información de la aplicación, el correo de contacto y la audiencia externa. Revisá el estado de publicación para que puedan ingresar los clientes previstos.
+4. En **Clientes**, creá un cliente OAuth de tipo **aplicación web**. Usá `https://lito-reservas.vercel.app` como origen de JavaScript autorizado y la Callback URL copiada de Supabase como URI de redirección autorizada.
+5. En la pantalla del proveedor Google de Supabase, reemplazá el Client ID y el Client Secret con los del nuevo cliente y guardá. Mantené el secreto fuera del repositorio y de los mensajes.
+6. En **Authentication → URL Configuration**, comprobá la Site URL y que `https://lito-reservas.vercel.app/auth/callback` esté permitida. Probá el ingreso con una cuenta de prueba y con un usuario existente antes de retirar las credenciales anteriores.
+
+Los clientes continúan ingresando con sus propias cuentas de Google. La cuenta del negocio administra el cliente OAuth. El envío de correos de la aplicación se configura por separado en Vercel.
 
 ### Google Cloud
 
