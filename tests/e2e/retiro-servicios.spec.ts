@@ -25,7 +25,8 @@ test('el administrador bloquea servicios con citas y borra servicios sin citas f
     const catalogo = page.getByRole('region', { name: 'Catálogo de servicios' });
     await catalogo.getByLabel('Nombre del nuevo servicio').fill(nombreActivo);
     await catalogo.getByRole('button', { name: 'Crear servicio' }).click();
-    await expect(catalogo.getByText('Servicio creado.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Servicio creado.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     activoId = sql(`select id from private.servicios where nombre = '${nombreActivo}'`);
     expect(activoId).toMatch(/^[0-9a-f-]{36}$/);
     await catalogo.getByLabel('Nombre del nuevo servicio').fill(nombrePasado);
@@ -47,7 +48,8 @@ test('el administrador bloquea servicios con citas y borra servicios sin citas f
     await confirmacionBloqueo.getByRole('button', { name: 'Cancelar' }).click();
     await catalogo.getByRole('button', { name: 'Bloquear servicio' }).click();
     await confirmacionBloqueo.getByRole('button', { name: 'Sí', exact: true }).click();
-    await expect(catalogo.getByText('Servicio bloqueado.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Servicio bloqueado.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     await expect(catalogo.getByText('Estado: Bloqueado')).toBeVisible();
     expect(sql(`select count(*) from public.citas where cliente_id = (select id from auth.users where email = '${email}') and servicio = '${nombreActivo}' and estado = 'pendiente'`)).toBe('1');
     expect(sql(`select count(*) from public.listar_servicios() where nombre = '${nombrePasado}'`)).toBe('1');
@@ -55,7 +57,8 @@ test('el administrador bloquea servicios con citas y borra servicios sin citas f
     await catalogo.getByLabel('Seleccionar servicio').selectOption({ label: nombrePasado });
     await catalogo.getByRole('button', { name: 'Borrar servicio' }).click();
     await page.getByRole('dialog', { name: 'Confirmar eliminación' }).getByRole('button', { name: 'Sí', exact: true }).click();
-    await expect(catalogo.getByText('Servicio borrado.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Servicio borrado.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     await expect(catalogo.getByLabel('Seleccionar servicio').getByRole('option', { name: nombrePasado })).toHaveCount(0);
     expect(sql(`select count(*) from public.citas where cliente_id = (select id from auth.users where email = '${email}') and servicio = '${nombrePasado}' and servicio_id is null`)).toBe('1');
   } finally {

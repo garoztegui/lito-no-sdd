@@ -1,4 +1,5 @@
 import BotonVolver from '../../boton-volver';
+import ModalInformativo from '../../modal-informativo';
 import { accesoAdministrador } from '../clientes/acceso';
 import FormularioReserva from './formulario';
 
@@ -8,7 +9,7 @@ export default async function Reservar() {
   const clientes: { id: string; nombre: string; email: string }[] = [];
   for (let desde = 0; ; desde += 500) {
     const resultado = await acceso.supabase.rpc('clientes_administrador', { p_cliente_id: null }).range(desde, desde + 499);
-    if (resultado.error) return <main className="container"><h1>Reservar una cita</h1><p role="alert">No se pudieron cargar los usuarios.</p><BotonVolver href="/agenda-admin">Volver a administración</BotonVolver></main>;
+    if (resultado.error) return <main className="container"><h1>Reservar una cita</h1><ModalInformativo mensaje="No se pudieron cargar los usuarios." /><BotonVolver href="/agenda-admin">Volver a administración</BotonVolver></main>;
     clientes.push(...(resultado.data ?? []).filter((cliente: { id: string }) => cliente.id !== acceso.usuarioId));
     if ((resultado.data ?? []).length < 500) break;
   }

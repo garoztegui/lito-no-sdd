@@ -1,4 +1,5 @@
 import BotonVolver from '../../boton-volver';
+import ModalInformativo from '../../modal-informativo';
 import { accesoAdministrador } from '../clientes/acceso';
 import GestionarCita from '../gestionar-cita';
 import { mensajeGestion } from '../mensajes-gestion';
@@ -24,7 +25,7 @@ export default async function CitasPendientes({ searchParams }: { searchParams: 
     };
     return <main className="container">
       <h1>{titulo}</h1>
-      <p role={acceso.estado === 'error' ? 'alert' : undefined}>{mensajes[acceso.estado]}</p>
+      {acceso.estado === 'error' ? <ModalInformativo mensaje={mensajes.error} /> : <p>{mensajes[acceso.estado]}</p>}
       <BotonVolver href="/">Volver al inicio</BotonVolver>
     </main>;
   }
@@ -51,10 +52,10 @@ export default async function CitasPendientes({ searchParams }: { searchParams: 
   return <main className="container">
     <h1>{titulo}</h1>
     <BotonVolver href="/agenda-admin">Volver a administración</BotonVolver>
-    {mensaje && !citaConConflicto && <p role={parametros.resultado === 'error' ? 'alert' : 'status'}>{mensaje}</p>}
+    {mensaje && !citaConConflicto && <ModalInformativo mensaje={mensaje} />}
     <section className="lista-clientes" aria-label={titulo}>
       {error ? <>
-        <p role="alert">No se pudieron cargar las citas pendientes. Intentá nuevamente.</p>
+        <ModalInformativo mensaje="No se pudieron cargar las citas pendientes. Intentá nuevamente." />
         <a href="/agenda-admin/pendientes">Reintentar</a>
       </> : citas.length === 0 ? <p>No hay citas pendientes de aprobación</p> :
         <div className="tabla-clientes-contenedor" tabIndex={0} role="region" aria-label="Desplazar tabla de citas pendientes">

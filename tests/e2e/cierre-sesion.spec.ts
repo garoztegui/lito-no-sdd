@@ -94,7 +94,8 @@ test('informa si el servidor no confirma el cierre de sesión', async ({ page })
   await page.route('**/auth/v1/logout**', route => route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"Error"}' }));
   await page.getByText('Cliente Ejemplo', { exact: true }).click();
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
-  await expect(page.getByRole('alert').getByText('Se cerró la sesión en este dispositivo, pero no se pudo confirmar el cierre en el servidor.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Se cerró la sesión en este dispositivo, pero no se pudo confirmar el cierre en el servidor.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   await expect(page.getByRole('form', { name: 'Iniciar sesión' })).toBeVisible();
 });
 
@@ -110,7 +111,8 @@ test('avisa si la confirmación del servidor no responde', async ({ page }) => {
   await solicitud;
   try {
     await page.clock.fastForward(16000);
-    await expect(page.getByRole('alert').getByText('Se cerró la sesión en este dispositivo, pero no se pudo confirmar el cierre en el servidor.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Se cerró la sesión en este dispositivo, pero no se pudo confirmar el cierre en el servidor.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     const ingreso = page.getByRole('form', { name: 'Iniciar sesión' });
     await expect(ingreso).toBeVisible();
     await ingreso.getByLabel('Email').fill(email);

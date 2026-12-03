@@ -11,7 +11,8 @@ test('ofrece el ingreso con Google junto al acceso existente', async ({ page }) 
 
 test('informa si el retorno de Google no contiene un código válido', async ({ page }) => {
   await page.goto('/auth/callback');
-  await expect(page.getByRole('form', { name: 'Iniciar sesión' }).getByRole('alert')).toHaveText('No se pudo iniciar sesión con Google. Intentá nuevamente.');
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('No se pudo iniciar sesión con Google. Intentá nuevamente.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
 });
 
 test('exige completar los datos faltantes y conserva el perfil al volver a entrar', async ({ page }) => {

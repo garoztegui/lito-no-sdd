@@ -1,4 +1,5 @@
 import BotonVolver from '../boton-volver';
+import ModalInformativo from '../modal-informativo';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import GestionarCita from './gestionar-cita';
@@ -27,7 +28,7 @@ export default async function AgendaAdmin({ searchParams }: { searchParams: Prom
   if (errorUsuario || !user) return <main className="container"><h1>Agenda administrativa</h1><p>Ingresá con una cuenta de administrador para consultar la agenda.</p><BotonVolver href="/">Volver al inicio</BotonVolver></main>;
 
   const { data: perfil, error: errorPerfil } = await supabase.from('perfiles').select('es_administrador').eq('id', user.id).maybeSingle();
-  if (errorPerfil) return <main className="container"><h1>Agenda administrativa</h1><p role="alert">No se pudo comprobar el acceso. Intentá nuevamente.</p><a href="/agenda-admin">Reintentar</a></main>;
+  if (errorPerfil) return <main className="container"><h1>Agenda administrativa</h1><ModalInformativo mensaje="No se pudo comprobar el acceso. Intentá nuevamente." /><a href="/agenda-admin">Reintentar</a></main>;
   if (!perfil?.es_administrador) return <main className="container"><h1>Agenda administrativa</h1><p>No tenés acceso a esta agenda.</p><BotonVolver href="/">Volver al inicio</BotonVolver></main>;
 
   const seccion = parametros.seccion ?? (parametros.resultado ? 'agenda' : '');
@@ -85,10 +86,12 @@ export default async function AgendaAdmin({ searchParams }: { searchParams: Prom
   const primerDia = (new Date(Date.UTC(anio, numeroMes - 1, 1)).getUTCDay() + 6) % 7;
   const tituloMes = new Intl.DateTimeFormat('es-UY', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(anio, numeroMes - 1, 1)));
   return <main className="container"><h1>Agenda administrativa</h1><BotonVolver href="/agenda-admin">Volver a administración</BotonVolver>
-    {mensaje && parametros.resultado !== 'horario_ocupado' && <p role="status">{mensaje}</p>}
-    {error ? <><p role="alert">No se pudo cargar la agenda. Intentá nuevamente.</p><a href="/agenda-admin?seccion=agenda">Reintentar</a></> : <>
-      <p><a href="/agenda-admin/exportar">Descargar agenda en Excel</a></p>
-      <BotonEnviarAgenda />
+    {mensaje && parametros.resultado !== 'horario_ocupado' && <ModalInformativo mensaje={mensaje} />}
+    {error ? <><ModalInformativo mensaje="No se pudo cargar la agenda. Intentá nuevamente." /><a href="/agenda-admin?seccion=agenda">Reintentar</a></> : <>
+      <div className="acciones-exportar-agenda">
+        <a href="/agenda-admin/exportar">Descargar agenda en Excel</a>
+        <BotonEnviarAgenda />
+      </div>
       <section className="calendario-admin" aria-label="Calendario mensual">
         <div className="calendario-encabezado"><a href={`/agenda-admin?seccion=agenda&mes=${mesRelativo(-1)}`}>Mes anterior</a><h2>{tituloMes}</h2><a href={`/agenda-admin?seccion=agenda&mes=${mesRelativo(1)}`}>Mes siguiente</a></div>
         <p>Los días indican si tienen reservas activas o completadas. Horarios de Montevideo.</p>
@@ -103,7 +106,7 @@ export default async function AgendaAdmin({ searchParams }: { searchParams: Prom
         </div>
       </section>
       {dia && <section className="reservas-dia" aria-label="Reservas del día"><h2>Reservas del {dia}</h2>
-        {citasDia.length === 0 ? <p>No hay reservas para este día.</p> : errorClientes ? <><p role="alert">No se pudieron cargar los datos de los clientes. Intentá nuevamente.</p><a href={`/agenda-admin?seccion=agenda&mes=${mes}&dia=${dia}`}>Reintentar</a></> : <div className="tabla-clientes-contenedor" tabIndex={0} role="region" aria-label="Desplazar tabla de reservas">
+        {citasDia.length === 0 ? <p>No hay reservas para este día.</p> : errorClientes ? <><ModalInformativo mensaje="No se pudieron cargar los datos de los clientes. Intentá nuevamente." /><a href={`/agenda-admin?seccion=agenda&mes=${mes}&dia=${dia}`}>Reintentar</a></> : <div className="tabla-clientes-contenedor" tabIndex={0} role="region" aria-label="Desplazar tabla de reservas">
           <table className="tabla-clientes tabla-reservas" aria-label="Reservas del día"><thead><tr><th scope="col">Hora</th><th scope="col">Nombre completo</th><th scope="col">Servicio</th><th scope="col">Estado</th></tr></thead>
             <tbody>{citasDia.map(cita => <tr key={cita.id}><td><time dateTime={cita.inicio}>{formato.format(new Date(cita.inicio))}</time></td><td>{cita.completada ? <>{cita.nombre}{cita.invitado && ' (usuario no registrado)'}</> : <DatosClienteModal cliente={{ id: invitados.has(cita.id) ? null : clientesPorEmail.get(cita.email!)!, nombre: cita.nombre, email: cita.email, telefono: cita.telefono, sexo: cita.sexo }} />}</td><td>{cita.servicio}</td><td>
               {cita.completada ? <span>Completada</span> : <GestionarCita key={`${cita.id}:${cita.estado}:${parametros.citaId === cita.id && parametros.resultado === 'horario_ocupado' ? Date.now() : ''}`} citaId={cita.id} nombre={cita.nombre} estado={cita.estado} dia={dia} fechaAnterior={parametros.citaId === cita.id ? parametros.nuevoInicioLocal : undefined} error={parametros.resultado === 'horario_ocupado' && parametros.citaId === cita.id ? mensaje : undefined} />}

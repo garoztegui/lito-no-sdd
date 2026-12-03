@@ -36,7 +36,8 @@ test('el administrador revisa y confirma una reducción de disponibilidad', asyn
     await page.getByRole('button', { name: 'Guardar disponibilidad' }).click();
     await expect(page.getByRole('dialog')).toContainText('Hay 1 citas afectadas.');
     await page.getByRole('dialog').getByRole('button', { name: 'No', exact: true }).click();
-    await expect(page.getByText('No se realizaron cambios.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('No se realizaron cambios.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     await page.getByRole('button', { name: 'Guardar disponibilidad' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Sí', exact: true }).focus();
     await page.keyboard.press('Enter');

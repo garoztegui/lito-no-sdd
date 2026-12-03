@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { fechaTexto, instanteLocal, limiteMaximo } from './agenda';
 import { conLimite } from './limite';
 import { usePlazos } from './plazos';
+import ModalInformativo from './modal-informativo';
 
 export default function SelectorHorario({ onChange, disabled = false, initialValue = '' }: {
   onChange: (horario: string) => void; disabled?: boolean; initialValue?: string;
@@ -62,7 +63,7 @@ export default function SelectorHorario({ onChange, disabled = false, initialVal
       disabled={disabled} onChange={event => { if (event.target.value) { setFecha(event.target.value); setSeleccion(''); onChange(''); } }} /></label>
     <p>{new Intl.DateTimeFormat('es-UY', { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(`${fecha}T12:00:00Z`))}</p>
     <fieldset><legend>Horarios (Montevideo)</legend>
-      {!plazos && !errorPlazos ? <p>Consultando plazos...</p> : errorPlazos ? <p role="alert">No se pudieron consultar los plazos.</p> : cargando ? <p>Consultando horarios...</p> : error ? <><p role="alert">No se pudieron consultar los horarios. Intentá nuevamente.</p><button type="button" onClick={() => setVersion(valor => valor + 1)}>Reintentar</button></> : horarios.length === 0 ? <p>No hay horarios disponibles para esta fecha.</p> :
+      {!plazos && !errorPlazos ? <p>Consultando plazos...</p> : errorPlazos ? <ModalInformativo mensaje="No se pudieron consultar los plazos." /> : cargando ? <p>Consultando horarios...</p> : error ? <><ModalInformativo mensaje="No se pudieron consultar los horarios. Intentá nuevamente." /><button type="button" onClick={() => setVersion(valor => valor + 1)}>Reintentar</button></> : horarios.length === 0 ? <p>No hay horarios disponibles para esta fecha.</p> :
         <div className="horarios">{horarios.map(({ hora, inicio }) => {
           const ocupado = ocupados.includes(inicio);
           const valor = `${fecha}T${String(hora).padStart(2, '0')}:00`;

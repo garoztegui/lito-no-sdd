@@ -45,7 +45,8 @@ test('la preferencia de agenda solo se guarda al confirmar en la sección de apl
     await hora.fill('08:37');
     await solicitudes.uncheck();
     await seccion.getByRole('button', { name: 'GUARDAR', exact: true }).click();
-    await expect(seccion.getByRole('status')).toHaveText('Configuración guardada.');
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('p')).toHaveText('Configuración guardada.');
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     expect(guardados).toBe(1);
     await page.reload();
     await expect(checkbox).not.toBeChecked();

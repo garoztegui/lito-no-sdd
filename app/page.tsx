@@ -4,6 +4,7 @@ import { createBrowserClient } from '@supabase/ssr';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import AgendaCliente from './agenda-cliente';
 import { enviarEmailBienvenida } from './bienvenida-actions';
+import ModalInformativo from './modal-informativo';
 
 function BotonRegistro({ pending }: { pending: boolean }) {
   return <button type="submit" disabled={pending}>{pending ? 'Registrando...' : 'CREAR'}</button>;
@@ -125,17 +126,15 @@ export default function Home() {
         <label>Contraseña<input name="password" type="password" /></label>
         <BotonIngreso pending={ingresando} />
         <button type="button" className="boton-google" disabled={ingresando} onClick={() => void ingresarConGoogle()}><img src="/images/google-g.png" width="20" height="20" alt="" />Continuar con Google</button>
-        <p role="alert">{errorIngreso}</p>
+        {errorIngreso && <ModalInformativo mensaje={errorIngreso} onCerrar={() => setErrorIngreso('')} />}
         <p>¿No tenés cuenta? <a href="#crear-cuenta" onClick={event => { event.preventDefault(); setMensaje(''); setRegistroAbierto(true); }}>Crear cuenta.</a></p>
       </form>
       {registroAbierto && <dialog ref={dialogoRegistro} className="modal-registro" aria-labelledby="titulo-registro" onClose={() => setRegistroAbierto(false)} onCancel={event => { if (registrando) event.preventDefault(); }}>
       <form aria-label="Registro" onSubmit={registrar}>
         <h2 id="titulo-registro">Crear cuenta</h2>
-        <label>Nombre completo (obligatorio)<input name="nombre" aria-describedby={mensaje === 'Ingresá tu nombre completo.' ? 'error-nombre' : undefined} /></label>
-        {mensaje === 'Ingresá tu nombre completo.' && <p id="error-nombre" role="alert">{mensaje}</p>}
+        <label>Nombre completo (obligatorio)<input name="nombre" /></label>
         <label>Email (obligatorio)<input name="email" type="email" required /></label>
-        <label>Teléfono (obligatorio)<input name="telefono" type="tel" aria-describedby={mensaje === 'Ingresá tu teléfono.' ? 'error-telefono' : undefined} /></label>
-        {mensaje === 'Ingresá tu teléfono.' && <p id="error-telefono" role="alert">{mensaje}</p>}
+        <label>Teléfono (obligatorio)<input name="telefono" type="tel" /></label>
         <label>Sexo<select name="sexo">
           <option>Hombre</option>
           <option>Mujer</option>
@@ -144,7 +143,7 @@ export default function Home() {
         <label>Contraseña (obligatoria)<input name="password" type="password" required /></label>
         <div className="acciones-registro"><BotonRegistro pending={registrando} />
         <button type="button" className="cancelar-registro" disabled={registrando} onClick={() => dialogoRegistro.current?.close()}>Cancelar</button></div>
-        {mensaje !== 'Ingresá tu nombre completo.' && mensaje !== 'Ingresá tu teléfono.' && <p role="status">{mensaje}</p>}
+        {mensaje && <ModalInformativo mensaje={mensaje} onCerrar={() => setMensaje('')} />}
       </form>
       </dialog>}
       </div>}

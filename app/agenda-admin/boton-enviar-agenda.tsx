@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import ModalInformativo from '../modal-informativo';
 import { enviarAgenda } from './enviar-agenda';
 
 export default function BotonEnviarAgenda() {
@@ -18,5 +19,5 @@ export default function BotonEnviarAgenda() {
       setEnviando(false);
     }
   }
-  return <div><button type="button" disabled={enviando} onClick={enviar}>{enviando ? 'Enviando...' : 'Enviar agenda a mi correo'}</button>{mensaje && <p role="status">{mensaje}</p>}</div>;
+  return <><button type="button" disabled={enviando} onClick={enviar}>{enviando ? 'Enviando...' : 'Enviar agenda a mi correo'}</button>{mensaje && <ModalInformativo mensaje={mensaje} onCerrar={() => setMensaje('')} />}</>;
 }

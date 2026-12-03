@@ -6,6 +6,7 @@ import { conLimite } from './limite';
 import ConfirmarCancelacion from './confirmar-cancelacion';
 import EsperaAccion from './espera-accion';
 import { horas, usePlazos } from './plazos';
+import ModalInformativo from './modal-informativo';
 
 type Cita = { id: string; inicio: string; servicio: string; estado: string };
 const formato = new Intl.DateTimeFormat('es-UY', {
@@ -133,9 +134,9 @@ export default function MisCitas({ version, onCancelacion }: { version: number; 
     <label>Filtrar por estado<select value={filtro} onChange={event => setFiltro(event.target.value)}>
       <option value="todos">Todos</option><option value="pendiente">Pendiente</option><option value="confirmada">Confirmada</option><option value="propuesta">Propuesta</option><option value="cancelada">Cancelada</option><option value="rechazada">Rechazada</option>
     </select></label>
-    {respuesta && <p role="status">{respuesta}</p>}
-    {errorPlazos ? <p role="alert">No se pudieron cargar los plazos.</p> : !plazos ? <p role="status">Cargando plazos...</p> : estado === 'cargando' ? <p role="status">Cargando tus citas...</p> :
-      estado === 'error' ? <><p role="alert">No se pudieron cargar tus citas.</p><button type="button" aria-label="Reintentar cargar mis citas" onClick={() => setIntento(valor => valor + 1)}>Reintentar</button></> :
+    {respuesta && <ModalInformativo mensaje={respuesta} onCerrar={() => setRespuesta(null)} />}
+    {errorPlazos ? <ModalInformativo mensaje="No se pudieron cargar los plazos." /> : !plazos ? <p role="status">Cargando plazos...</p> : estado === 'cargando' ? <p role="status">Cargando tus citas...</p> :
+      estado === 'error' ? <><ModalInformativo mensaje="No se pudieron cargar tus citas." /><button type="button" aria-label="Reintentar cargar mis citas" onClick={() => setIntento(valor => valor + 1)}>Reintentar</button></> :
       citas.length === 0 ? <p>Todavía no tenés citas.</p> : citasFiltradas.length === 0 ? <p>No hay citas con este estado.</p> :
       <ul>{citasFiltradas.map(cita => {
         const estadoActual = estadoVisible(cita);

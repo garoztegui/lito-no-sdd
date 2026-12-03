@@ -59,7 +59,9 @@ test('permite tomar acción sobre una cita pendiente desde su lista', async ({ p
         await gestion.getByRole('button', { name: /Disponible/ }).first().click();
         await gestion.getByRole('button', { name: 'Confirmar propuesta' }).click();
       }
-      await expect(page.getByRole('status').filter({ hasText: mensaje })).toBeVisible();
+      const aviso = page.getByRole('dialog', { name: 'Aviso' });
+      await expect(aviso.getByText(mensaje)).toBeVisible();
+      await aviso.getByRole('button', { name: 'Aceptar' }).click();
       await expect(page).toHaveURL(url => url.pathname === '/agenda-admin/pendientes');
       await expect(fila).toHaveCount(restantes);
       await expect(fila.locator(`time[datetime="${fechaCita}"]`)).toHaveCount(0);

@@ -49,7 +49,8 @@ test('confirma el borrado y muestra el motivo cuando hay citas futuras', async (
     sql(`delete from public.citas where cliente_id = (select id from auth.users where email = '${email}')`);
     await borrar.click();
     await dialogo.getByRole('button', { name: 'Sí', exact: true }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Servicio borrado.' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Servicio borrado.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     await expect(selector.getByRole('option', { name: nombre })).toHaveCount(0);
     expect(sql(`select count(*) from private.servicios where id = '${servicioId}'`)).toBe('0');
   } finally {

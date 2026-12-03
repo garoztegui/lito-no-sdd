@@ -5,6 +5,7 @@ import { horas, usePlazos } from '../plazos';
 import { createBrowserClient } from '@supabase/ssr';
 import { useEffect, useState } from 'react';
 import { conLimite } from '../limite';
+import ModalInformativo from '../modal-informativo';
 
 export default function ComoFunciona() {
   const { plazos, error } = usePlazos();
@@ -30,7 +31,7 @@ export default function ComoFunciona() {
     <BotonVolver href="/">Volver al inicio</BotonVolver>
     <section className="informacion" aria-label="Cómo reservar una cita">
       <h2>{esAdministrador ? '¿Cómo funciona para el usuario?' : 'Tu cita, paso a paso ✨'}</h2>
-      {error ? <p role="alert">No se pudieron cargar los plazos.</p> : !plazos ? <p>Cargando plazos...</p> : <ol>
+      {error ? <ModalInformativo mensaje="No se pudieron cargar los plazos." /> : !plazos ? <p>Cargando plazos...</p> : <ol>
         <li><strong>Elige tu momento 📅</strong><p>Selecciona un servicio y un horario disponible. Puedes solicitarlo con al menos {horas(plazos.reserva)} de anticipación y hasta 3 meses antes.</p></li>
         <li><strong>Espera la respuesta ⏳</strong><p>Tu solicitud queda pendiente mientras Lito la revisa. Puede aceptarla, rechazarla o proponerte otro horario.</p></li>
         <li><strong>¿Hay propuesta? Tú decides 🤔</strong><p>En Mis citas puedes aceptar el nuevo horario para confirmarlo o rechazarlo para cancelar la cita. Sin vueltas ni contrapropuestas.</p></li>

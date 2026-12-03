@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { createBrowserClient } from '@supabase/ssr';
+import ModalInformativo from '../modal-informativo';
 import { useEffect, useState } from 'react';
 import ConfirmarCancelacion from '../confirmar-cancelacion';
 
@@ -11,6 +12,7 @@ const dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', '
 export default function Disponibilidad() {
   const [turnos, setTurnos] = useState<Turno[] | null>(null);
   const [mensaje, setMensaje] = useState('');
+  const [falloCarga, setFalloCarga] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [confirmacion, setConfirmacion] = useState<Resultado | null>(null);
 
@@ -58,8 +60,8 @@ export default function Disponibilidad() {
   return <section className="disponibilidad" aria-labelledby="titulo-disponibilidad">
     <h2 id="titulo-disponibilidad">Disponibilidad semanal</h2>
     <p>Elegí los horarios de inicio de las sesiones de 60 minutos.</p>
-    {mensaje && <p role="status">{mensaje}</p>}
-    {!turnos ? !mensaje && <p role="status">Cargando disponibilidad...</p> : <>
+    {mensaje && <ModalInformativo mensaje={mensaje} onCerrar={() => setMensaje('')} />}
+    {!turnos ? !falloCarga && <p role="status">Cargando disponibilidad...</p> : <>
       {dias.map((nombre, indice) => <fieldset key={nombre} disabled={ocupado}>
         <legend>{nombre}</legend>
         <div className="turnos-semanales">{Array.from({ length: 24 }, (_, hora) => <label key={hora}>

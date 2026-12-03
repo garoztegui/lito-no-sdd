@@ -1,5 +1,7 @@
 'use client';
 
+import ModalInformativo from './modal-informativo';
+
 import { createBrowserClient } from '@supabase/ssr';
 import { useEffect, useState, type FormEvent } from 'react';
 import { enlaceWhatsApp } from './telefono-whatsapp';
@@ -51,6 +53,6 @@ export default function ConfiguracionContacto() {
       <label>Dirección<input required maxLength={300} value={contacto.direccion} onChange={e => setContacto({ ...contacto, direccion: e.target.value })} /></label>
       <button type="submit" disabled={ocupado}>GUARDAR</button>
     </form>}
-    {error && <p role="alert">{error}</p>}{mensaje && <p role="status">{mensaje}</p>}
+    {error && <ModalInformativo mensaje={error} onCerrar={() => setError('')} />}{mensaje && <ModalInformativo mensaje={mensaje} onCerrar={() => setMensaje('')} />}
   </section>;
 }

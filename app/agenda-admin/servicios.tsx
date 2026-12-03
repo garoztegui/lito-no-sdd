@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import ModalInformativo from '../modal-informativo';
 import { useRouter } from 'next/navigation';
 import { consultarServicios, crearServicio, renombrarServicio, bloquearServicio, desbloquearServicio, borrarServicio } from './servicios-actions';
 
@@ -17,19 +18,19 @@ function AvisoCitasFuturas({ cerrar }: { cerrar: () => void }) {
   </dialog>;
 }
 
-function DialogoServicio({ dialogo, ocupado, mensaje, cerrar, guardar, confirmar }: {
-  dialogo: Dialogo; ocupado: boolean; mensaje: string; cerrar: () => void;
+function DialogoServicio({ dialogo, ocupado, cerrar, guardar, confirmar }: {
+  dialogo: Dialogo; ocupado: boolean; cerrar: () => void;
   guardar: (event: FormEvent<HTMLFormElement>, id: string) => void; confirmar: () => void;
 }) {
   const elemento = useRef<HTMLDialogElement>(null);
   useEffect(() => { elemento.current?.showModal(); }, []);
   const { servicio, accion } = dialogo;
   const titulo = accion === 'renombrar' ? 'Cambiar nombre' : accion === 'bloquear' ? 'Confirmar bloqueo' : accion === 'desbloquear' ? 'Confirmar desbloqueo' : 'Confirmar eliminación';
-  return <dialog ref={elemento} aria-labelledby="titulo-dialogo-servicio" onCancel={event => { event.preventDefault(); if (!ocupado) cerrar(); }}>
+  return <dialog ref={elemento} className={accion === 'renombrar' ? undefined : 'modal-confirmacion'} aria-labelledby="titulo-dialogo-servicio" onCancel={event => { event.preventDefault(); if (!ocupado) cerrar(); }}>
     <h2 id="titulo-dialogo-servicio">{titulo}</h2>
     {accion === 'renombrar' ? <form noValidate onSubmit={event => guardar(event, servicio.id)}>
       <label>Nombre del servicio<input name="nombre" defaultValue={servicio.nombre} autoFocus /></label>
-      {mensaje && <p role="alert">{mensaje}</p>}
+
       <div className="botones-confirmacion"><button type="button" disabled={ocupado} onClick={cerrar}>Cancelar</button><button type="submit" disabled={ocupado}>Guardar</button></div>
     </form> : <>
       <p>¿Estás seguro de {accion === 'bloquear' ? 'bloquear' : accion === 'desbloquear' ? 'desbloquear' : 'borrar'} el servicio {servicio.nombre}?</p>
@@ -41,19 +42,18 @@ function DialogoServicio({ dialogo, ocupado, mensaje, cerrar, guardar, confirmar
 export default function Servicios() {
   const router = useRouter();
   const [servicios, setServicios] = useState<Servicio[] | null>(null);
+  const [falloCarga, setFalloCarga] = useState(false);
   const [mensaje, setMensaje] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [version, setVersion] = useState(0);
   const [seleccion, setSeleccion] = useState('');
   const [dialogo, setDialogo] = useState<Dialogo | null>(null);
   const [avisoCitas, setAvisoCitas] = useState(false);
-  const mensajeGeneral = useRef<HTMLParagraphElement>(null);
 
-  useEffect(() => { if (mensaje === 'Servicio borrado.') mensajeGeneral.current?.focus(); }, [mensaje]);
 
   useEffect(() => {
     let vigente = true;
-    consultarServicios().then(data => { if (vigente) setServicios(data); })
+    consultarServicios().then(data => { if (vigente) { setServicios(data); setFalloCarga(false); } })
       .catch(() => { if (vigente) setMensaje('No se pudo cargar el catálogo.'); });
     return () => { vigente = false; };
   }, [version]);
@@ -104,10 +104,10 @@ export default function Servicios() {
       <label>Nombre del nuevo servicio<input name="nombre" required /></label>
       <button type="submit" disabled={ocupado}>Crear servicio</button>
     </form>
-    {mensaje && dialogo?.accion !== 'renombrar' && <p ref={mensajeGeneral} role="status" tabIndex={-1}>{mensaje}</p>}
+    {mensaje && <ModalInformativo mensaje={mensaje} onCerrar={() => setMensaje('')} />}
     <section aria-labelledby="titulo-modificar-servicio">
       <h3 id="titulo-modificar-servicio">Modificar servicio</h3>
-      {servicios === null ? <p>{mensaje ? 'No se pudo cargar la lista.' : 'Cargando servicios...'}</p> : servicios.length === 0 ? <p>No hay servicios.</p> : <>
+      {servicios === null ? falloCarga ? null : <p>Cargando servicios...</p> : servicios.length === 0 ? <p>No hay servicios.</p> : <>
         <label>Seleccionar servicio<select value={seleccion} disabled={ocupado} onChange={event => { setSeleccion(event.target.value); setMensaje(''); }}>
           <option value="">Elegí un servicio</option>
           {servicios.map(servicio => <option key={servicio.id} value={servicio.id}>{servicio.nombre}</option>)}
@@ -123,7 +123,7 @@ export default function Servicios() {
         </div>)}
       </>}
     </section>
-    {dialogo && <DialogoServicio dialogo={dialogo} ocupado={ocupado} mensaje={mensaje} cerrar={() => { setDialogo(null); setMensaje(''); }} guardar={(event, id) => void guardar(event, id)} confirmar={() => { if (dialogo.accion !== 'renombrar') { const { servicio, accion } = dialogo; setDialogo(null); void retirar(servicio.id, accion); } }} />}
+    {dialogo && <DialogoServicio dialogo={dialogo} ocupado={ocupado} cerrar={() => { setDialogo(null); setMensaje(''); }} guardar={(event, id) => void guardar(event, id)} confirmar={() => { if (dialogo.accion !== 'renombrar') { const { servicio, accion } = dialogo; setDialogo(null); void retirar(servicio.id, accion); } }} />}
     {avisoCitas && <AvisoCitasFuturas cerrar={() => setAvisoCitas(false)} />}
   </section>;
 }

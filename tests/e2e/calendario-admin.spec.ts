@@ -75,7 +75,8 @@ test('muestra el mes y las reservas de un día en orden de hora', async ({ page 
     await filas.first().getByRole('button', { name: /estado pendiente/ }).click();
     await gestion.getByRole('button', { name: 'Aceptar solicitud' }).click();
     await expect(filas.first()).toContainText('confirmada');
-    await expect(page.getByRole('status')).toContainText('Solicitud aceptada.');
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('p')).toContainText('Solicitud aceptada.');
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     await expect(gestion).toHaveCount(0);
     await expect(page.getByLabel('Motivo de cancelación')).toHaveCount(0);
     await filas.first().getByRole('button', { name: /estado confirmada/ }).click();
@@ -91,7 +92,8 @@ test('muestra el mes y las reservas de un día en orden de hora', async ({ page 
     expect(sql(`select count(*) from public.citas where cliente_id=(select id from auth.users where email='${email}') and estado='pendiente'`)).toBe('1');
     await gestion.getByRole('button', { name: 'Rechazar solicitud' }).click();
     await confirmarRechazo.getByRole('button', { name: 'Sí', exact: true }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Solicitud rechazada.' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Solicitud rechazada.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     expect(sql(`select count(*) from public.citas where cliente_id=(select id from auth.users where email='${email}') and estado='rechazada'`)).toBe('1');
   } finally {
     sql(`delete from public.citas where cliente_id=(select id from auth.users where email='${email}'); update public.perfiles set es_administrador=false where id=(select id from auth.users where email='${email}'); delete from auth.users where email='${email}'`);

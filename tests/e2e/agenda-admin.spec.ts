@@ -4,10 +4,11 @@ import { expect, test } from '@playwright/test';
 test('el administrador consulta la agenda y un cliente no puede acceder', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const email = `story4-${crypto.randomUUID()}@example.com`;
+  const nombreAdmin = `Administrador ${crypto.randomUUID()}`;
   await page.goto('/');
   await page.getByRole('link', { name: 'Crear cuenta.' }).click();
   const registro = page.getByRole('form', { name: 'Registro' });
-  await registro.getByLabel('Nombre completo').fill('Administrador Ejemplo');
+  await registro.getByLabel('Nombre completo').fill(nombreAdmin);
   await registro.getByLabel('Email').fill(email);
   await registro.getByLabel('Teléfono').fill('099123456');
   await registro.getByLabel('Contraseña').fill('ClaveSegura123');
@@ -21,15 +22,16 @@ test('el administrador consulta la agenda y un cliente no puede acceder', async 
     sql(`insert into public.citas (cliente_id, inicio, servicio, estado) select id, now() + interval '300 days', 'Espalda', 'confirmada' from auth.users where email = '${email}'`);
     await page.goto('/');
     for (const nombre of ['Ver agenda', 'Listado de usuarios', 'Modificar horarios disponibles', 'Bloquear horarios', 'Administrar servicios']) await expect(page.getByRole('link', { name: nombre })).toBeVisible();
-    await page.getByText('Administrador Ejemplo', { exact: true }).click();
+    await page.getByText(nombreAdmin, { exact: true }).click();
     await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
-    await page.getByText('Administrador Ejemplo', { exact: true }).click();
+    await page.getByText(nombreAdmin, { exact: true }).click();
     await expect(page.getByRole('region', { name: 'Mis citas' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Solicitar una cita' })).toHaveCount(0);
     const perfilRoute = /\/rest\/v1\/perfiles(?:\?|$)/;
     await page.route(perfilRoute, route => route.fulfill({ status: 400, body: '{}' }));
     await page.reload();
-    await expect(page.getByText('No se pudieron comprobar tus datos.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('No se pudieron comprobar tus datos.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     await expect(page.getByRole('heading', { name: 'Solicitar una cita' })).toHaveCount(0);
     await page.unroute(perfilRoute);
     await page.getByRole('button', { name: 'Reintentar' }).click();
@@ -41,8 +43,8 @@ test('el administrador consulta la agenda y un cliente no puede acceder', async 
     const fechaCita = sql(`select to_char(inicio at time zone 'America/Montevideo', 'YYYY-MM-DD') from public.citas where cliente_id = (select id from auth.users where email = '${email}')`).toString().split('\n').map(linea => linea.trim()).find(linea => /^\d{4}-\d{2}-\d{2}$/.test(linea));
     expect(fechaCita).toBeTruthy();
     await page.goto(`/agenda-admin?seccion=agenda&mes=${fechaCita!.slice(0, 7)}&dia=${fechaCita}`);
-    const cita = page.getByRole('row').filter({ hasText: 'Administrador Ejemplo' });
-    for (const texto of ['Espalda', 'confirmada', 'Administrador Ejemplo']) {
+    const cita = page.getByRole('row').filter({ hasText: nombreAdmin });
+    for (const texto of ['Espalda', 'confirmada', nombreAdmin]) {
       await expect(cita).toContainText(texto);
     }
   } finally {
@@ -119,14 +121,17 @@ test('el administrador puede proponer otro horario para una solicitud pendiente'
     await gestion.getByRole('button', { name: '10:00 Disponible' }).click();
     sql(`insert into public.citas (cliente_id, inicio, servicio, estado) select id, '${fechaPropuesta}', 'Cuerpo entero', 'confirmada' from auth.users where email = '${email}'`);
     await gestion.getByRole('button', { name: 'Confirmar propuesta' }).click();
-    await expect(gestion.getByRole('alert')).toHaveText('El horario elegido no está disponible. Elegí otro.');
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('p')).toHaveText('El horario elegido no está disponible. Elegí otro.');
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     await expect(gestion.getByRole('button', { name: '10:00 Ocupado' })).toBeDisabled();
     sql(`delete from public.citas where inicio = '${fechaPropuesta}' and cliente_id = (select id from auth.users where email = '${email}')`);
     await page.reload();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     await gestion.getByLabel('Fecha').fill(fechaPropuesta.slice(0, 10));
     await gestion.getByRole('button', { name: '10:00 Disponible' }).click();
     await gestion.getByRole('button', { name: 'Confirmar propuesta' }).click();
-    await expect(page.getByRole('status')).toHaveText('Propuesta de horario registrada.');
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('p')).toHaveText('Propuesta de horario registrada.');
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     await page.goto(`/agenda-admin?seccion=agenda&mes=${fechaPropuesta.slice(0, 7)}&dia=${fechaPropuesta.slice(0, 10)}`);
     const citaPropuesta = page.getByRole('row').filter({ hasText: 'Administrador Ejemplo' }).filter({ hasText: 'propuesta' });
     await expect(citaPropuesta).toContainText('propuesta');
@@ -150,7 +155,8 @@ test('el administrador puede proponer otro horario para una solicitud pendiente'
     await expect(propuestaCliente).toContainText('Propuesta');
     await propuestaCliente.getByRole('button', { name: 'Rechazar propuesta' }).click();
     await confirmacion.getByRole('button', { name: 'Sí', exact: true }).click();
-    await expect(misCitas.getByRole('status')).toHaveText('La cita quedó cancelada.');
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('p')).toHaveText('La cita quedó cancelada.');
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     await expect(misCitas.getByRole('listitem').filter({ hasText: 'Espalda' })).toContainText('Cancelada');
     expect(sql(`select estado from public.citas where inicio = '${fechaPropuesta}' and cliente_id = (select id from auth.users where email = '${email}')`).trim()).toBe('cancelada');
 
@@ -160,7 +166,8 @@ test('el administrador puede proponer otro horario para una solicitud pendiente'
     const segundaPropuesta = misCitas.getByRole('listitem').filter({ hasText: 'Propuesta' });
     await segundaPropuesta.getByRole('button', { name: 'Aceptar propuesta' }).focus();
     await page.keyboard.press('Enter');
-    await expect(misCitas.getByRole('status')).toHaveText('La cita quedó confirmada.');
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('p')).toHaveText('La cita quedó confirmada.');
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     await expect(misCitas.getByRole('listitem').filter({ hasText: 'Confirmada' }).filter({ hasText: 'Espalda' })).toBeVisible();
     expect(sql(`select estado from public.citas where inicio = '${inicio.toISOString()}' and cliente_id = (select id from auth.users where email = '${email}')`).trim()).toBe('confirmada');
   } finally {

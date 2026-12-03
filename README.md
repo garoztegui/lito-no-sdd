@@ -80,6 +80,8 @@ Para trabajar con un proyecto alojado, consultá `npx supabase --help` y la [gu�
 
 ## Correos de la aplicación
 
+La cuenta oficial de Google de LITO es `reservas.lito@gmail.com`.
+
 Los correos de bienvenida y de eventos de citas los envía la aplicación con **Nodemailer y Gmail**. Esta configuración es independiente de Google OAuth y del SMTP de Supabase Auth.
 
 Para cambiar la cuenta remitente de producción:

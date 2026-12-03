@@ -1,5 +1,7 @@
 'use client';
 
+import ModalInformativo from './modal-informativo';
+
 import { createBrowserClient } from '@supabase/ssr';
 import { useEffect, useState, type FormEvent } from 'react';
 import PreferenciaJuego from './preferencia-juego';
@@ -58,8 +60,8 @@ export default function PreferenciaAgendaDiaria() {
       {valor !== null && <label className="configuracion-aplicacion-opcion"><input type="checkbox" checked={solicitudes} disabled={ocupado} onChange={evento => { setSolicitudes(evento.target.checked); setMensaje(''); setError(''); }} /> Recibir emails de nuevas solicitudes</label>}
       <PreferenciaJuego />
       {valor !== null && <button type="submit" disabled={ocupado}>GUARDAR</button>}
-      {error && <p role="alert">{error}</p>}
-      {mensaje && <p role="status">{mensaje}</p>}
+      {error && <ModalInformativo mensaje={error} onCerrar={() => setError('')} />}
+      {mensaje && <ModalInformativo mensaje={mensaje} onCerrar={() => setMensaje('')} />}
     </form>
   </section>;
 }

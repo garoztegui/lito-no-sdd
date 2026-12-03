@@ -22,7 +22,8 @@ test('el cliente usa el menú, filtra sus citas y modifica sus datos', async ({ 
   await page.getByLabel('Teléfono').fill('099987654');
   await page.getByLabel('Sexo').selectOption('Mujer');
   await page.getByRole('button', { name: 'Guardar datos' }).click();
-  await expect(page.getByText('Datos actualizados.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Datos actualizados.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Configuración' })).toBeVisible();
   await expect(page.getByLabel('Nombre completo')).toHaveValue('Nombre actualizado');
@@ -31,7 +32,8 @@ test('el cliente usa el menú, filtra sus citas y modifica sus datos', async ({ 
   await page.getByLabel('Nueva contraseña', { exact: true }).fill('NuevaClaveSegura456');
   await page.getByLabel('Confirmar nueva contraseña').fill('NuevaClaveSegura456');
   await page.getByRole('button', { name: 'Guardar contraseña' }).click();
-  await expect(page.getByText('Contraseña guardada. Ya podés ingresar con tu email y contraseña.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Contraseña guardada. Ya podés ingresar con tu email y contraseña.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   await page.getByRole('button', { name: 'Volver al inicio' }).click();
   await page.route(/\/rest\/v1\/citas(?:\?|$)/, route => route.fulfill({ json: [
     { id: '1', inicio: '2099-01-07T13:00:00Z', servicio: 'Espalda', estado: 'pendiente' },
@@ -51,7 +53,8 @@ test('el cliente usa el menú, filtra sus citas y modifica sus datos', async ({ 
   await ingreso.getByLabel('Email').fill(email);
   await ingreso.getByLabel('Contraseña').fill('ClaveSegura123');
   await ingreso.getByRole('button', { name: 'Ingresar' }).click();
-  await expect(ingreso.getByRole('alert')).toHaveText('No se pudo iniciar sesión.');
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('p')).toHaveText('No se pudo iniciar sesión.');
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   await ingreso.getByLabel('Contraseña').fill('NuevaClaveSegura456');
   await ingreso.getByRole('button', { name: 'Ingresar' }).click();
   await expect(page.getByText('Nombre actualizado', { exact: true })).toBeVisible();
@@ -92,7 +95,8 @@ test('una cuenta de Google puede crear una contraseña sin perder su identidad',
   await expect(page.getByText('Esa contraseña apareció en filtraciones. Elegí otra.')).toBeVisible();
   await page.unroute('**/auth/v1/user');
   await page.getByRole('button', { name: 'Guardar contraseña' }).click();
-  await expect(page.getByText('Contraseña guardada. Ya podés ingresar con tu email y contraseña.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Contraseña guardada. Ya podés ingresar con tu email y contraseña.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   const identidad = execFileSync('docker', ['exec', '-i', 'supabase_db_litov2', 'psql', '-U', 'postgres', '-d', 'postgres', '-tAc', `select count(*) from auth.identities where provider='google' and user_id=(select id from auth.users where email='${email}')`], { encoding: 'utf8' });
   expect(identidad.trim()).toBe('1');
   await page.getByText('Cliente Google', { exact: true }).click();

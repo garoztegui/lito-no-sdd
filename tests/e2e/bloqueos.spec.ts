@@ -31,14 +31,16 @@ test('el administrador bloquea y libera un horario en la agenda', async ({ page 
     await bloqueos.getByLabel('Hasta').selectOption('13');
     await bloqueos.getByRole('button', { name: 'Bloquear horario' }).focus();
     await page.keyboard.press('Enter');
-    await expect(bloqueos.getByRole('status')).toHaveText('Bloqueo guardado.');
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('p')).toHaveText('Bloqueo guardado.');
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     idBloqueo = sql(`select id from private.bloqueos where fecha = '${fecha}' and hora_inicio = 12 and hora_fin = 13`);
     expect(idBloqueo).toMatch(/^[0-9a-f-]{36}$/);
     expect(sql(`select private.inicio_disponible(('${fecha}'::timestamp + interval '12 hours') at time zone 'America/Montevideo')`)).toBe('f');
     await page.goto('/agenda-admin?seccion=bloqueos');
     const fila = page.getByRole('listitem').filter({ has: page.locator(`time[datetime="${fecha}"]`) }).filter({ hasText: '12:00 a 13:00' });
     await fila.getByRole('button', { name: /Eliminar bloqueo/ }).click();
-    await expect(page.getByText('Bloqueo eliminado.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Bloqueo eliminado.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     expect(sql(`select private.inicio_disponible(('${fecha}'::timestamp + interval '12 hours') at time zone 'America/Montevideo')`)).toBe('t');
   } finally {
     if (/^[0-9a-f-]{36}$/.test(idBloqueo)) sql(`delete from private.bloqueos where id = '${idBloqueo}'`);
@@ -80,12 +82,14 @@ test('el administrador decide sobre las citas afectadas antes de bloquear', asyn
     await bloqueos.getByRole('button', { name: 'Bloquear horario' }).click();
     await expect(page.getByRole('dialog')).toContainText('1 citas afectadas');
     await page.getByRole('dialog').getByRole('button', { name: 'No', exact: true }).click();
-    await expect(bloqueos.getByText('No se realizaron cambios.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('No se realizaron cambios.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     expect(sql(`select estado from public.citas where id = '${citaId}'`)).toBe('pendiente');
     expect(sql(`select count(*) from private.bloqueos where fecha = '${fecha}' and hora_inicio = 12 and hora_fin = 13`)).toBe('0');
     await bloqueos.getByRole('button', { name: 'Bloquear horario' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Sí', exact: true }).click();
-    await expect(bloqueos.getByText('Bloqueo guardado.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Bloqueo guardado.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     expect(sql(`select estado from public.citas where id = '${citaId}'`)).toBe('cancelada');
     bloqueoId = sql(`select id from private.bloqueos where fecha = '${fecha}' and hora_inicio = 12 and hora_fin = 13`);
     expect(bloqueoId).toMatch(/^[0-9a-f-]{36}$/);
@@ -95,7 +99,8 @@ test('el administrador decide sobre las citas afectadas antes de bloquear', asyn
     await bloqueos.getByLabel('Fecha del bloqueo').fill(fechaCercana);
     await bloqueos.getByLabel('Todo el día').check();
     await bloqueos.getByRole('button', { name: 'Bloquear horario' }).click();
-    await expect(bloqueos.getByText('No se puede bloquear: hay citas afectadas dentro de las próximas 24 horas.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('No se puede bloquear: hay citas afectadas dentro de las próximas 24 horas.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     expect(sql(`select estado from public.citas where id = '${citaId}'`)).toBe('confirmada');
     expect(sql(`select count(*) from private.bloqueos where fecha = '${fechaCercana}'`)).toBe(cantidadAntes);
   } finally {

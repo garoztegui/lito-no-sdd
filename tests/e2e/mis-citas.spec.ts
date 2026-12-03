@@ -84,7 +84,8 @@ test('un error al consultar permite reintentar sin mostrar una lista vacía', as
   await page.reload();
   await page.getByRole('button', { name: 'Mis citas', exact: true }).click();
   const citas = page.getByRole('region', { name: 'Mis citas' });
-  await expect(citas.getByText('No se pudieron cargar tus citas.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('No se pudieron cargar tus citas.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   await expect(citas.getByText('Todavía no tenés citas.')).toHaveCount(0);
   fallar = false;
   await citas.getByRole('button', { name: 'Reintentar' }).focus();
@@ -102,7 +103,8 @@ test('una solicitud nueva aparece en Mis citas sin recargar', async ({ page }) =
   await page.getByLabel('Servicio').selectOption({ label: 'Espalda' });
   await page.getByRole('button', { name: /Disponible$/ }).first().click();
   await page.getByRole('button', { name: 'Solicitar cita' }).click();
-  await expect(page.getByText('Solicitud enviada. Tu cita está pendiente.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Solicitud enviada. Tu cita está pendiente.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   await page.getByRole('button', { name: 'Volver al menú' }).click();
   await page.getByRole('button', { name: 'Mis citas', exact: true }).click();
   const citas = page.getByRole('region', { name: 'Mis citas' });
@@ -130,7 +132,8 @@ test('una consulta sin respuesta muestra carga y permite reintentar', async ({ p
   try {
     await expect(citas.getByText('Cargando tus citas...')).toBeVisible();
     await page.clock.fastForward(16000);
-    await expect(citas.getByText('No se pudieron cargar tus citas.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('No se pudieron cargar tus citas.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   } finally { liberar(); }
   await page.unroute(patron);
   await citas.getByRole('button', { name: 'Reintentar' }).click();
@@ -149,7 +152,8 @@ test('el cliente cancela su solicitud y el horario vuelve a estar disponible', a
   const hora = nombre.slice(0, 5);
   await horario.click();
   await page.getByRole('button', { name: 'Solicitar cita' }).click();
-  await expect(page.getByText('Solicitud enviada. Tu cita está pendiente.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Solicitud enviada. Tu cita está pendiente.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   await expect(page.getByRole('button', { name: `${hora} Ocupado` })).toBeDisabled();
   await page.getByRole('button', { name: 'Volver al menú' }).click();
   await page.getByRole('button', { name: 'Mis citas', exact: true }).click();
@@ -161,7 +165,8 @@ test('el cliente cancela su solicitud y el horario vuelve a estar disponible', a
   await expect(citas.getByRole('listitem')).toContainText('Pendiente');
   await citas.getByRole('button', { name: 'Cancelar cita' }).click();
   await confirmacion.getByRole('button', { name: 'Sí', exact: true }).click();
-  await expect(citas.getByRole('status')).toHaveText('La cita quedó cancelada.');
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('p')).toHaveText('La cita quedó cancelada.');
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   await expect(citas.getByRole('listitem')).toContainText('Cancelada');
   await page.getByRole('button', { name: 'Volver al menú' }).click();
   await page.getByRole('button', { name: 'Reservar cita', exact: true }).click();
@@ -222,5 +227,6 @@ test('la cancelación bloquea la pantalla mientras se procesa y la libera al ter
   await expect(carga).toBeVisible();
   liberar();
   await expect(carga).toBeHidden();
-  await expect(page.getByText('La cita ya no está disponible para cancelar.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('La cita ya no está disponible para cancelar.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
 });

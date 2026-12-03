@@ -1,5 +1,7 @@
 'use client';
 
+import ModalInformativo from './modal-informativo';
+
 import { createBrowserClient } from '@supabase/ssr';
 import { useEffect, useState, type FormEvent } from 'react';
 import { conLimite } from './limite';
@@ -92,19 +94,19 @@ export default function ConfiguracionCliente() {
 
   return <section className="configuracion-cliente" aria-label="Configuración">
     <h2>Configuración</h2>
-    {!perfil ? <>{mensaje ? <><p role="alert">{mensaje}</p><button type="button" onClick={() => setVersion(valor => valor + 1)}>Reintentar</button></> : <p role="status">Cargando tus datos...</p>}</> : <>
+    {!perfil ? <>{mensaje ? <><ModalInformativo mensaje={mensaje} /><button type="button" onClick={() => setVersion(valor => valor + 1)}>Reintentar</button></> : <p role="status">Cargando tus datos...</p>}</> : <>
       <form onSubmit={guardar}>
         <label>Email de la cuenta<input type="email" value={email} disabled /></label>
         <label>Nombre completo<input required value={perfil.nombre} onChange={event => setPerfil({ ...perfil, nombre: event.target.value })} /></label>
         <label>Teléfono<input type="tel" required value={perfil.telefono} onChange={event => setPerfil({ ...perfil, telefono: event.target.value })} /></label>
         <label>Sexo<select value={perfil.sexo} onChange={event => setPerfil({ ...perfil, sexo: event.target.value })}><option>Hombre</option><option>Mujer</option><option>Prefiero no especificar</option></select></label>
         <button type="submit" disabled={ocupado}>Guardar datos</button>
-        {mensaje && <p role="status">{mensaje}</p>}
+        {mensaje && <ModalInformativo mensaje={mensaje} onCerrar={() => setMensaje('')} />}
       </form>
       {esCliente && <section aria-labelledby="titulo-eliminar-cuenta">
         <h3 id="titulo-eliminar-cuenta">Eliminar cuenta</h3>
         <button type="button" disabled={ocupado} onClick={() => setConfirmarEliminacion(true)}>Eliminar cuenta</button>
-        {mensajeEliminacion && <p role="alert">{mensajeEliminacion}</p>}
+        {mensajeEliminacion && <ModalInformativo mensaje={mensajeEliminacion} onCerrar={() => setMensajeEliminacion('')} />}
         {confirmarEliminacion && <ConfirmarCancelacion titulo="Eliminar cuenta" mensaje="Se eliminarán tu cuenta, tus datos personales y todas tus citas futuras. Las citas pasadas se conservarán sin tus datos. Esta acción no se puede deshacer. ¿Querés continuar?" onNo={() => setConfirmarEliminacion(false)} onSi={() => void confirmarBaja()} />}
       </section>}
       <form onSubmit={cambiarClave}>
@@ -113,7 +115,7 @@ export default function ConfiguracionCliente() {
         <label>Nueva contraseña<input name="nueva" type="password" autoComplete="new-password" minLength={6} required /></label>
         <label>Confirmar nueva contraseña<input name="confirmacion" type="password" autoComplete="new-password" minLength={6} required /></label>
         <button type="submit" disabled={ocupado}>Guardar contraseña</button>
-        {mensajeClave && <p role="status">{mensajeClave}</p>}
+        {mensajeClave && <ModalInformativo mensaje={mensajeClave} onCerrar={() => setMensajeClave('')} />}
       </form>
     </>}
   </section>;

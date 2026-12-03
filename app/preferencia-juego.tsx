@@ -1,5 +1,7 @@
 'use client';
 
+import ModalInformativo from './modal-informativo';
+
 import { createBrowserClient } from '@supabase/ssr';
 import { useEffect, useState } from 'react';
 import { conLimite } from './limite';
@@ -49,6 +51,6 @@ export default function PreferenciaJuego() {
       <input type="checkbox" checked={habilitado} disabled={guardando} onChange={evento => void guardar(evento.target.checked)} />
       Habilitar juego a los usuarios
     </label>}
-    {error && <p role="alert">{error}</p>}
+    {error && <ModalInformativo mensaje={error} onCerrar={() => setError('')} />}
   </>;
 }

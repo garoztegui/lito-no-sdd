@@ -1,4 +1,5 @@
 ﻿import Link from 'next/link';
+import ModalInformativo from '../../modal-informativo';
 import { accesoAdministrador } from './acceso';
 import BotonVolver from '../../boton-volver';
 import TelefonoWhatsApp from '../telefono-whatsapp';
@@ -9,7 +10,7 @@ type Cliente = { id: string; nombre: string; email: string; telefono: string; se
 export default async function Clientes() {
   const acceso = await accesoAdministrador();
   if (acceso.estado !== 'autorizado') return <main className="container"><h1>Clientes</h1>
-    <p role={acceso.estado === 'error' ? 'alert' : undefined}>{acceso.estado === 'sin_sesion' ? 'Ingresá con una cuenta de administrador para consultar los clientes.' : acceso.estado === 'sin_acceso' ? 'No tenés acceso a esta sección.' : 'No se pudo comprobar el acceso. Intentá nuevamente.'}</p>
+    {acceso.estado === 'error' ? <ModalInformativo mensaje="No se pudo comprobar el acceso. Intentá nuevamente." /> : <p>{acceso.estado === 'sin_sesion' ? 'Ingresá con una cuenta de administrador para consultar los clientes.' : acceso.estado === 'sin_acceso' ? 'No tenés acceso a esta sección.' : 'No se pudo comprobar el acceso. Intentá nuevamente.'}</p>}
     <BotonVolver href="/">Volver al inicio</BotonVolver></main>;
 
   const clientes: Cliente[] = [];
@@ -24,7 +25,7 @@ export default async function Clientes() {
   clientes.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es-UY', { sensitivity: 'base' }) || a.id.localeCompare(b.id));
   return <main className="container clientes-admin"><h1>Clientes</h1><BotonVolver href="/agenda-admin">Volver a la agenda administrativa</BotonVolver>
     <section className="lista-clientes" aria-label="Lista de clientes">
-      {error ? <><p role="alert">No se pudieron cargar los clientes. Intentá nuevamente.</p><Link href="/agenda-admin/clientes">Reintentar</Link></> :
+      {error ? <><ModalInformativo mensaje="No se pudieron cargar los clientes. Intentá nuevamente." /><Link href="/agenda-admin/clientes">Reintentar</Link></> :
         clientes.length === 0 ? <p>No hay clientes registrados.</p> :
           <div className="tabla-clientes-contenedor" tabIndex={0} role="region" aria-label="Desplazar tabla de clientes">
             <table className="tabla-clientes" aria-label="Lista de clientes">

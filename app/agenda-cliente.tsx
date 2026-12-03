@@ -1,5 +1,7 @@
 'use client';
 
+import ModalInformativo from './modal-informativo';
+
 import { createBrowserClient } from '@supabase/ssr';
 import { useEffect, useState } from 'react';
 import Agenda from './agenda';
@@ -62,7 +64,7 @@ export default function AgendaCliente({ onSolicitudFinalizada, versionCitas }: {
   }
 
   if (acceso === 'cargando') return <p>Comprobando acceso a reservas...</p>;
-  if (acceso === 'error') return <section><p role="alert">No se pudo comprobar el acceso a reservas.</p><button type="button" onClick={() => setVersion(valor => valor + 1)}>Reintentar</button></section>;
+  if (acceso === 'error') return <section><ModalInformativo mensaje="No se pudo comprobar el acceso a reservas." /><button type="button" onClick={() => setVersion(valor => valor + 1)}>Reintentar</button></section>;
   const puedeJugar = acceso === 'administrador' || acceso === 'cliente-con-juego';
   if (seccion === 'juego' && puedeJugar) return <><button className="volver-menu" type="button" onClick={() => setSeccion('menu')}>Volver al menú</button><JuegoLito /></>;
   if (acceso === 'administrador') return <MenuAdmin onJugar={() => setSeccion('juego')} />;
@@ -71,7 +73,7 @@ export default function AgendaCliente({ onSolicitudFinalizada, versionCitas }: {
     <button type="button" onClick={() => setSeccion('reserva')}>Reservar cita</button>
     {puedeJugar && <button type="button" onClick={() => setSeccion('juego')}>Jugar a ser Lito</button>}
     {acceso === 'cliente-error-juego' && <>
-      <p role="status">No se pudo comprobar la disponibilidad del juego.</p>
+      <ModalInformativo mensaje="No se pudo comprobar la disponibilidad del juego." />
       <button type="button" onClick={() => void reintentarJuego()}>Reintentar juego</button>
     </>}
   </nav>;

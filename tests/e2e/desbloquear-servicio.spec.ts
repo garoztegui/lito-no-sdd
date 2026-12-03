@@ -30,12 +30,14 @@ test('el administrador desbloquea un servicio y puede volver a bloquearlo', asyn
     await expect(page.getByText('Estado: Bloqueado')).toBeVisible();
     await page.getByRole('button', { name: 'Desbloquear servicio' }).click();
     await page.getByRole('dialog', { name: 'Confirmar desbloqueo' }).getByRole('button', { name: 'Sí' }).click();
-    await expect(page.getByText('Servicio desbloqueado.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Servicio desbloqueado.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     await expect(page.getByText('Estado: Disponible')).toBeVisible();
     expect(sql(`select bloqueado from private.servicios where id='${id}'`)).toBe('f');
     await page.getByRole('button', { name: 'Bloquear servicio' }).click();
     await page.getByRole('dialog', { name: 'Confirmar bloqueo' }).getByRole('button', { name: 'Sí' }).click();
-    await expect(page.getByText('Servicio bloqueado.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Servicio bloqueado.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     await expect(page.getByText('Estado: Bloqueado')).toBeVisible();
   } finally {
     sql(`delete from private.servicios where id='${id}'; ${usuario ? `update public.perfiles set es_administrador=false where id='${usuario}'; delete from auth.users where id='${usuario}'` : ''}`);

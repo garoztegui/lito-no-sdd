@@ -1,5 +1,7 @@
 'use client';
 
+import ModalInformativo from './modal-informativo';
+
 import { useEffect, useRef, useState } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
 import './juego-lito.css';
@@ -120,7 +122,7 @@ function AtrapaElNudo() {
     {estado === 'terminado' && <p role="status" className="juego-resultado">Hiciste {puntos} puntos</p>}
     {estado === 'terminado' && !record && <form onSubmit={event => { event.preventDefault(); void guardar(nombre); }}><label>Nombre de juego<input value={nombre} onChange={event => setNombre(event.target.value)} required maxLength={40} /></label><button type="submit" disabled={guardando}>Guardar puntaje</button></form>}
     {record && <p>Tu récord: {record.puntos} puntos</p>}
-    {error && <p role="alert">{error}</p>}
+    {error && <ModalInformativo mensaje={error} />}
     {estado === 'terminado' && error && record && <button type="button" disabled={guardando} onClick={() => void guardar(record.nombre)}>Reintentar guardar puntaje</button>}
     {estado !== 'jugando' && <button type="button" disabled={cargandoRecord || guardando} onClick={iniciar}>{estado === 'inicio' ? 'JUGAR' : 'JUGAR DE NUEVO'}</button>}
   </section>;

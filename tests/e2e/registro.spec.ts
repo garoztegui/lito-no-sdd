@@ -126,7 +126,8 @@ test('el registro con contraseña inválida muestra un error', async ({ page }) 
   await registro.getByLabel('Teléfono').fill('099123456');
   await registro.getByLabel('Contraseña').fill('123');
   await registro.getByRole('button', { name: 'CREAR' }).click();
-  await expect(registro.getByText('No se pudo completar el registro.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('No se pudo completar el registro.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
 });
 
 test('el registro completo crea la cuenta sin confirmar el email', async ({ page, request }) => {
@@ -181,7 +182,8 @@ test('el registro sin nombre completo muestra un error', async ({ page }) => {
   await registro.getByLabel('Teléfono').fill('099123456');
   await registro.getByLabel('Contraseña').fill('ClaveSegura123');
   await registro.getByRole('button', { name: 'CREAR' }).click();
-  await expect(registro.getByText('Ingresá tu nombre completo.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Ingresá tu nombre completo.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
 });
 
 test('el registro sin teléfono muestra un error', async ({ page }) => {
@@ -192,7 +194,8 @@ test('el registro sin teléfono muestra un error', async ({ page }) => {
   await registro.getByLabel('Email').fill(`prueba-${crypto.randomUUID()}@example.com`);
   await registro.getByLabel('Contraseña').fill('ClaveSegura123');
   await registro.getByRole('button', { name: 'CREAR' }).click();
-  await expect(registro.getByText('Ingresá tu teléfono.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Ingresá tu teléfono.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
 });
 
 test('Supabase rechaza un registro sin nombre completo', async ({ page, request }) => {
@@ -261,7 +264,8 @@ test('un registro fallido conserva los datos ingresados', async ({ page }) => {
   await registro.getByLabel('Teléfono').fill('099123456');
   await registro.getByLabel('Contraseña').fill('123');
   await registro.getByRole('button', { name: 'CREAR' }).click();
-  await expect(registro.getByText('No se pudo completar el registro.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('No se pudo completar el registro.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   await expect(registro.getByLabel('Nombre completo')).toHaveValue('Ana Ejemplo');
   await expect(registro.getByLabel('Email')).toHaveValue('ana@example.com');
   await expect(registro.getByLabel('Teléfono')).toHaveValue('099123456');

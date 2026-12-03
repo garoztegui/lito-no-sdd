@@ -35,7 +35,8 @@ test('el ingreso con credenciales inválidas muestra un error', async ({ page })
   await formulario.getByLabel('Email').fill(`inexistente-${crypto.randomUUID()}@example.com`);
   await formulario.getByLabel('Contraseña').fill('ClaveIncorrecta123');
   await formulario.getByRole('button', { name: 'Ingresar' }).click();
-  await expect(formulario.getByText('No se pudo iniciar sesión.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('No se pudo iniciar sesión.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
 });
 
 test('el ingreso muestra que está procesando la solicitud', async ({ page }) => {
@@ -74,6 +75,7 @@ test('un ingreso fallido conserva el email', async ({ page }) => {
   await formulario.getByLabel('Email').fill('inexistente@example.com');
   await formulario.getByLabel('Contraseña').fill('ClaveIncorrecta123');
   await formulario.getByRole('button', { name: 'Ingresar' }).click();
-  await expect(formulario.getByText('No se pudo iniciar sesión.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('No se pudo iniciar sesión.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   await expect(formulario.getByLabel('Email')).toHaveValue('inexistente@example.com');
 });

@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import ModalInformativo from '../modal-informativo';
 import { consultarBloqueos, registrarBloqueo, quitarBloqueo } from './bloqueos-actions';
 import ConfirmarCancelacion from '../confirmar-cancelacion';
 
@@ -98,7 +99,7 @@ export default function Bloqueos() {
       </>}
       <button type="submit" disabled={ocupado}>Bloquear horario</button>
     </form>
-    {mensaje && <p role="status">{mensaje}</p>}
+    {mensaje && <ModalInformativo mensaje={mensaje} onCerrar={() => setMensaje('')} />}
     {confirmacion && <ConfirmarCancelacion mensaje={`Hay ${confirmacion.cantidad} citas afectadas. ¿Estás seguro de cancelarlas y guardar el bloqueo?`}
       onSi={() => { const citas = confirmacion.citas ?? []; setConfirmacion(null); void guardar(citas); }}
       onNo={() => { setConfirmacion(null); setMensaje('No se realizaron cambios.'); }} />}

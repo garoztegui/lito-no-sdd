@@ -62,7 +62,8 @@ test('el administrador gestiona las citas futuras según su estado', async ({ pa
     await cerca.getByLabel('Motivo de cancelación').fill('Motivo');
     await cerca.getByRole('button', { name: 'Cancelar cita' }).click();
     await confirmacion.getByRole('button', { name: 'Sí', exact: true }).click();
-    await expect(cerca.getByRole('alert')).toContainText('menos de una hora');
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('p')).toContainText('menos de una hora');
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     expect(sql(`select estado || ':' || motivo_cancelacion from public.citas where cliente_id='${cliente}' and servicio='Masaje deportivo'`)).toBe('cancelada:Motivo de prueba');
     expect(sql(`select count(*) from public.citas where inicio='${dia} 10:00 America/Montevideo' and estado in ('pendiente','confirmada','propuesta')`)).toBe('0');
     expect(sql(`select count(*) from public.citas where inicio='${dia} 11:00 America/Montevideo' and estado='propuesta'`)).toBe('1');

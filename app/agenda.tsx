@@ -3,6 +3,7 @@
 import { createBrowserClient } from '@supabase/ssr';
 import { useEffect, useState, type FormEvent } from 'react';
 import { conLimite } from './limite';
+import ModalInformativo from './modal-informativo';
 import { solicitarCitaConEmail } from './email-citas-actions';
 import EsperaAccion from './espera-accion';
 import { usePlazos } from './plazos';
@@ -153,7 +154,7 @@ export default function Agenda({ onSolicitudFinalizada, versionCitas, clientesAd
         onChange={e => { if (e.target.value) { setFecha(e.target.value); setSeleccion(null); setMensaje(''); } }} /></label>
       <p>{new Intl.DateTimeFormat('es-UY', { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(`${fecha}T12:00:00Z`))}</p>
       <fieldset><legend>Horarios (Montevideo)</legend>
-        {!esAdmin && !plazos && !errorPlazos ? <p>Consultando plazos...</p> : !esAdmin && errorPlazos ? <p role="alert">No se pudieron consultar los plazos.</p> : cargando ? <p>Consultando horarios...</p> : errorConsulta ? <><p role="alert">{errorConsulta === 'servicios' ? 'No se pudieron consultar los servicios. Intentá nuevamente.' : 'No se pudieron consultar los horarios. Intentá nuevamente.'}</p><button type="button" onClick={() => setActualizacion(valor => valor + 1)}>Reintentar</button></> : horarios.length === 0 ? <p>No hay horarios disponibles para esta fecha.</p> :
+        {!esAdmin && !plazos && !errorPlazos ? <p>Consultando plazos...</p> : !esAdmin && errorPlazos ? <ModalInformativo mensaje="No se pudieron consultar los plazos." /> : cargando ? <p>Consultando horarios...</p> : errorConsulta ? <><ModalInformativo mensaje={errorConsulta === 'servicios' ? 'No se pudieron consultar los servicios. Intentá nuevamente.' : 'No se pudieron consultar los horarios. Intentá nuevamente.'} /><button type="button" onClick={() => setActualizacion(valor => valor + 1)}>Reintentar</button></> : horarios.length === 0 ? <p>No hay horarios disponibles para esta fecha.</p> :
           <div className="horarios">{horarios.map(({ hora, inicio }) => {
             const ocupado = ocupados.includes(inicio);
             return <button key={inicio} type="button" className="horario" disabled={ocupado || enviando}
@@ -163,7 +164,7 @@ export default function Agenda({ onSolicitudFinalizada, versionCitas, clientesAd
           })}</div>}
       </fieldset>
       <button type="submit" disabled={(!esAdmin && !plazos) || seleccion === null || enviando || cargando || errorConsulta !== null} aria-busy={enviando}>{enviando ? 'Enviando...' : esAdmin ? 'Confirmar reserva' : 'Solicitar cita'}</button>
-      <p role="status">{mensaje}</p>
+      {mensaje && <ModalInformativo mensaje={mensaje} onCerrar={() => setMensaje('')} />}
     </form>
   </section>;
 }

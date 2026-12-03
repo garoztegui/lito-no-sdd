@@ -6,7 +6,7 @@ export default function ConfirmarCancelacion({ mensaje, onSi, onNo, titulo = 'Co
   const dialogo = useRef<HTMLDialogElement>(null);
   useEffect(() => { dialogo.current?.showModal(); }, []);
 
-  return <dialog ref={dialogo} aria-labelledby="titulo-confirmacion" onCancel={event => { event.preventDefault(); onNo(); }}>
+  return <dialog ref={dialogo} className="modal-confirmacion" aria-labelledby="titulo-confirmacion" onCancel={event => { event.preventDefault(); onNo(); }}>
     <h2 id="titulo-confirmacion">{titulo}</h2>
     <p>{mensaje}</p>
     <div className="botones-confirmacion">

@@ -32,14 +32,16 @@ test('el administrador guarda datos que el cliente consulta en contacto y ubicac
     await datos.getByLabel('Teléfono').fill('099 111 222');
     await datos.getByLabel('Dirección').fill('Calle Ficticia 123, Montevideo, Uruguay');
     await datos.getByRole('button', { name: 'GUARDAR' }).click();
-    await expect(datos.getByRole('status')).toHaveText('Datos guardados.');
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('p')).toHaveText('Datos guardados.');
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     const bancos = page.getByRole('region', { name: 'Cuentas bancarias' });
     await bancos.getByLabel('Entidad bancaria').fill('Banco Prueba');
     await bancos.getByLabel('Titular', { exact: true }).fill('Persona Ejemplo');
     await bancos.getByLabel('Moneda').selectOption('Dólares');
     await bancos.getByLabel('Número').fill(numeroPrueba);
     await bancos.getByRole('button', { name: 'GUARDAR CUENTA' }).click();
-    await expect(bancos.getByRole('status')).toHaveText('Cuenta guardada.');
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('p')).toHaveText('Cuenta guardada.');
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     const cliente = await contextoCliente.newPage();
     await cliente.goto('/');
     const acceso = cliente.getByRole('form', { name: 'Iniciar sesión' });

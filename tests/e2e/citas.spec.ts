@@ -45,7 +45,8 @@ test('un cliente solicita un turno disponible', async ({ page }) => {
   await disponible.click();
   await expect(page.getByRole('button', { name: `${hora} Seleccionado` })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Solicitar cita' }).click();
-  await expect(page.getByText('Solicitud enviada. Tu cita está pendiente.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Solicitud enviada. Tu cita está pendiente.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   await expect(page.getByRole('button', { name: `${hora} Ocupado` })).toBeDisabled();
 });
 
@@ -65,7 +66,8 @@ test('si falla la consulta no se muestran horarios como disponibles', async ({ p
   const fecha = new Date(Date.now() + 40 * 86400000);
   while ([0, 6].includes(fecha.getUTCDay())) fecha.setUTCDate(fecha.getUTCDate() + 1);
   await page.getByLabel('Fecha').fill(fecha.toISOString().slice(0, 10));
-  await expect(page.getByText('No se pudieron consultar los horarios. Intentá nuevamente.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('No se pudieron consultar los horarios. Intentá nuevamente.')).toBeVisible();
+  await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   await expect(page.getByRole('button', { name: /Disponible$/ })).toHaveCount(0);
 });
 
@@ -96,9 +98,11 @@ test('un horario tomado mientras otro cliente lo solicita muestra un error', asy
   await disponible.click();
   await paginas[1].getByRole('button', { name: `${hora} Disponible` }).click();
   await paginas[0].getByRole('button', { name: 'Solicitar cita' }).click();
-  await expect(paginas[0].getByText('Solicitud enviada. Tu cita está pendiente.')).toBeVisible();
+  await expect(paginas[0].getByRole('dialog', { name: 'Aviso' }).getByText('Solicitud enviada. Tu cita está pendiente.')).toBeVisible();
+  await paginas[0].getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   await paginas[1].getByRole('button', { name: 'Solicitar cita' }).click();
-  await expect(paginas[1].getByText('No se pudo solicitar la cita. El horario puede haber dejado de estar disponible.')).toBeVisible();
+  await expect(paginas[1].getByRole('dialog', { name: 'Aviso' }).getByText('No se pudo solicitar la cita. El horario puede haber dejado de estar disponible.')).toBeVisible();
+  await paginas[1].getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   await expect(paginas[1].getByRole('button', { name: `${hora} Ocupado` })).toBeDisabled();
   await Promise.all(contextos.map(contexto => contexto.close()));
 });
@@ -157,6 +161,7 @@ test('si la consulta de horarios no responde permite reintentar', async ({ page 
   try {
     await page.clock.fastForward(16000);
     await expect(page.getByRole('region', { name: 'Solicitar una cita' }).getByRole('button', { name: 'Reintentar' })).toBeVisible();
-    await expect(page.getByText('No se pudieron consultar los horarios. Intentá nuevamente.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('No se pudieron consultar los horarios. Intentá nuevamente.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
   } finally { liberar(); }
 });

@@ -1,5 +1,7 @@
 'use client';
 
+import ModalInformativo from './modal-informativo';
+
 import { createBrowserClient } from '@supabase/ssr';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -86,6 +88,6 @@ export default function MenuCuenta() {
         <button type="button" onClick={() => void cerrarSesion()} disabled={cerrando}>{cerrando ? 'Cerrando sesión...' : 'Cerrar sesión'}</button>
       </div>
     </details>}
-    {error && <p className="error-cierre" role="alert">{error}</p>}
+    {error && <ModalInformativo mensaje={error} onCerrar={() => setError('')} />}
   </div>;
 }

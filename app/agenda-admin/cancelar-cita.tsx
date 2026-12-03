@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import ModalInformativo from '../modal-informativo';
 import { useRouter } from 'next/navigation';
 import ConfirmarCancelacion from '../confirmar-cancelacion';
 import { cancelarDesdeAgenda } from './actions';
@@ -29,7 +30,7 @@ export default function CancelarCita({ citaId }: { citaId: string }) {
       <label>Motivo de cancelación<textarea value={motivo} onChange={event => setMotivo(event.target.value)} required /></label>
       <button type="submit" disabled={ocupado}>Cancelar cita</button>
     </form>
-    {mensaje && <p role="status">{mensaje}</p>}
+    {mensaje && <ModalInformativo mensaje={mensaje} onCerrar={() => setMensaje('')} />}
     {confirmar && <ConfirmarCancelacion mensaje="¿Estás seguro de cancelar la cita?" onNo={() => setConfirmar(false)} onSi={() => void cancelar()} />}
   </>;
 }

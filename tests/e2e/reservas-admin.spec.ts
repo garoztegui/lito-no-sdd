@@ -31,12 +31,14 @@ test('administrador reserva para una persona sin cuenta y un usuario registrado'
     await page.getByLabel('Fecha').fill(fecha);
     await page.getByRole('button', { name: '10:00 Disponible' }).click();
     await page.getByRole('button', { name: 'Confirmar reserva' }).click();
-    await expect(page.getByRole('status')).toHaveText('La cita quedó confirmada.');
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('p')).toHaveText('La cita quedó confirmada.');
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     await page.getByLabel('Persona').selectOption(ids[1]);
     sql(`update auth.users set email=null where id='${ids[1]}'`);
     await page.getByRole('button', { name: '11:00 Disponible' }).click();
     await page.getByRole('button', { name: 'Confirmar reserva' }).click();
-    await expect(page.getByRole('status')).toHaveText('La cita quedó confirmada.');
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('p')).toHaveText('La cita quedó confirmada.');
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     sql(`update auth.users set email='${clienteEmail}' where id='${ids[1]}'`);
     await page.goto(`/agenda-admin?seccion=agenda&mes=${fecha.slice(0, 7)}&dia=${fecha}`);
     const invitado = page.getByRole('row').filter({ hasText: nombreInvitado });

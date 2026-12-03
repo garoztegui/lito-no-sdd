@@ -1,5 +1,7 @@
 'use client';
 
+import ModalInformativo from './modal-informativo';
+
 import { createBrowserClient } from '@supabase/ssr';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 
@@ -65,7 +67,7 @@ export default function PerfilObligatorio({ children }: { children: ReactNode })
   }
 
   if (estado === 'cargando') return <main className="container"><p role="status">Cargando tus datos...</p></main>;
-  if (estado === 'error') return <main className="container"><p role="alert">No se pudieron comprobar tus datos.</p><button type="button" onClick={() => setVersion(valor => valor + 1)}>Reintentar</button></main>;
+  if (estado === 'error') return <main className="container"><ModalInformativo mensaje="No se pudieron comprobar tus datos." /><button type="button" onClick={() => setVersion(valor => valor + 1)}>Reintentar</button></main>;
   if (estado === 'listo') return children;
   return <dialog ref={dialogo} className="modal-registro" aria-labelledby="titulo-completar-perfil" onCancel={event => event.preventDefault()}>
     <form onSubmit={guardar}>
@@ -76,7 +78,7 @@ export default function PerfilObligatorio({ children }: { children: ReactNode })
       {faltantes.telefono && <label>Teléfono<input type="tel" required value={perfil.telefono ?? ''} onChange={event => setPerfil({ ...perfil, telefono: event.target.value })} /></label>}
       {faltantes.sexo && <label>Sexo<select required value={perfil.sexo ?? ''} onChange={event => setPerfil({ ...perfil, sexo: event.target.value })}><option value="">Seleccioná una opción</option><option>Hombre</option><option>Mujer</option><option>Prefiero no especificar</option></select></label>}
       <button type="submit" disabled={ocupado}>{ocupado ? 'Guardando...' : 'Guardar datos'}</button>
-      {mensaje && <p role="alert">{mensaje}</p>}
+      {mensaje && <ModalInformativo mensaje={mensaje} onCerrar={() => setMensaje('')} />}
     </form>
   </dialog>;
 }

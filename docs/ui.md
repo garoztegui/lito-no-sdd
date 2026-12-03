@@ -51,8 +51,10 @@ innecesariamente.
 - Mantener las acciones frecuentes fáciles de encontrar y usar con el pulgar.
 - Usar botones y controles con tamaño y separación cómodos para interacción
   táctil.
-- En los modales, alinear las acciones a la izquierda, darles un ancho
-  uniforme y mantenerlas lado a lado, reduciendo su ancho en pantallas pequeñas.
+- En los modales, centrar el título, el texto del mensaje y las acciones.
+  Mantener una separación cómoda entre el título, el mensaje y los botones.
+- Dar un ancho uniforme a las acciones de confirmación y mantenerlas lado a
+  lado, adaptando su ancho a las pantallas pequeñas.
 - Mantener la navegación simple y coherente. Se pueden utilizar menús
   desplegables o un menú compacto cuando ayuden a organizar las opciones.
 - Identificar claramente dónde está el usuario y cómo volver o continuar.
@@ -92,7 +94,9 @@ innecesariamente.
 - Usar etiquetas claras en campos, botones y enlaces.
 - Permitir la navegación mediante teclado y mantener el foco visible.
 - No comunicar información únicamente mediante color, iconos o imágenes.
-- Mostrar errores cerca del campo correspondiente y explicar cómo resolverlos.
+- Presentar los avisos, los errores y las solicitudes de confirmación en
+  modales informativos o de confirmación. Explicar el problema y cómo resolverlo.
+  Identificar claramente el campo afectado cuando corresponda.
 - Mantener la interfaz utilizable al ampliar el texto y respetar la preferencia
   del usuario de reducir movimiento.
 - Usar HTML semántico y las funciones de accesibilidad de los componentes

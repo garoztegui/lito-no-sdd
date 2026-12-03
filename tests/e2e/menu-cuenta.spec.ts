@@ -30,7 +30,8 @@ test('el administrador edita su cuenta y cierra sesión desde la barra', async (
     await page.getByRole('region', { name: 'Configuración' }).getByLabel('Teléfono').fill('099222333');
     await page.getByLabel('Sexo').selectOption('Mujer');
     await page.getByRole('button', { name: 'Guardar datos' }).click();
-    await expect(page.getByText('Datos actualizados.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).getByText('Datos actualizados.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     await expect(page.getByText('Admin Actualizado', { exact: true })).toBeVisible();
     await page.goto('/agenda-admin?seccion=agenda');
     const otra = await context.newPage();

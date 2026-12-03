@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { useState } from 'react';
+import ModalInformativo from '../../../modal-informativo';
 import { useRouter } from 'next/navigation';
 import { gestionarCita } from './acciones';
 import SelectorHorario from '../../../selector-horario';
@@ -27,7 +28,6 @@ export default function AccionesCita({ clienteId, citaId, estado, futura, fechaC
   const router = useRouter();
   const [ocupado, setOcupado] = useState(false);
   const [mensaje, setMensaje] = useState('');
-  const [tipoMensaje, setTipoMensaje] = useState<'status' | 'alert'>('status');
   const [horario, setHorario] = useState('');
   const [propuestaAbierta, setPropuestaAbierta] = useState(false);
   const [fechaPropuesta, setFechaPropuesta] = useState(fechaCita);
@@ -50,11 +50,9 @@ export default function AccionesCita({ clienteId, citaId, estado, futura, fechaC
         setVersionHorarios(valor => valor + 1);
       }
       const exitoso = ['confirmada', 'rechazada', 'propuesta', 'cancelada'].includes(resultado);
-      setTipoMensaje(exitoso ? 'status' : 'alert');
       setMensaje(mensajes[resultado] ?? mensajes.error);
       if (exitoso || resultado === 'no_pendiente' || resultado === 'no_disponible') router.refresh();
     } catch {
-      setTipoMensaje('alert');
       setMensaje(mensajes.error);
     } finally { setOcupado(false); }
   }
@@ -62,7 +60,7 @@ export default function AccionesCita({ clienteId, citaId, estado, futura, fechaC
   if (!pendiente && !confirmada && !mensaje) return null;
   return <div className="acciones-historial">
     {ocupado && <EsperaAccion />}
-    {mensaje && <p role={tipoMensaje}>{mensaje}</p>}
+    {mensaje && <ModalInformativo mensaje={mensaje} onCerrar={() => setMensaje('')} />}
     {pendiente && <>
       <form aria-label="Aceptar solicitud" onSubmit={event => { event.preventDefault(); void ejecutar('aceptar'); }}>
         <button type="submit" disabled={ocupado}>Aceptar solicitud</button>
