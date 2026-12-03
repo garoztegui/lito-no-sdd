@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 
-type Props = { mensaje: string; onCerrar?: () => void };
+type Props = { mensaje: string; onCerrar?: () => void; tipo?: 'positivo' | 'negativo' };
 
-export default function ModalInformativo({ mensaje, onCerrar }: Props) {
+export default function ModalInformativo({ mensaje, onCerrar, tipo }: Props) {
   const dialogo = useRef<HTMLDialogElement>(null);
   const titulo = useId();
   const [cerrado, setCerrado] = useState('');
@@ -29,7 +29,7 @@ export default function ModalInformativo({ mensaje, onCerrar }: Props) {
   }, [mensaje]);
 
   if (!mensaje) return null;
-  const negativo = /\b(no|error|fall[oa]|bloquead[oa]|bloqueo|rechazad[oa]|cancelad[oa]|vencid[oa]|inválid[oa]|ocupad[oa]|coinciden)\b|ingresá|elegí|completá|ya existe|fuera de plazo/i.test(mensaje);
+  const negativo = tipo ? tipo === 'negativo' : /\b(no|error|fall[oa]|bloquead[oa]|bloqueo|rechazad[oa]|cancelad[oa]|vencid[oa]|inválid[oa]|ocupad[oa]|coinciden)\b|ingresá|elegí|completá|ya existe|fuera de plazo/i.test(mensaje);
   return <dialog ref={dialogo} className="modal-informativo" aria-labelledby={titulo} onCancel={event => { event.preventDefault(); cerrar(); }}>
     <div className="modal-informativo-contenido">
       <div className="modal-informativo-texto">

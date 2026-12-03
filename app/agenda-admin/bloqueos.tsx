@@ -99,7 +99,7 @@ export default function Bloqueos() {
       </>}
       <button type="submit" disabled={ocupado}>Bloquear horario</button>
     </form>
-    {mensaje && <ModalInformativo mensaje={mensaje} onCerrar={() => setMensaje('')} />}
+    {mensaje && <ModalInformativo mensaje={mensaje} tipo={mensaje === 'Bloqueo guardado.' ? 'positivo' : undefined} onCerrar={() => setMensaje('')} />}
     {confirmacion && <ConfirmarCancelacion mensaje={`Hay ${confirmacion.cantidad} citas afectadas. ¿Estás seguro de cancelarlas y guardar el bloqueo?`}
       onSi={() => { const citas = confirmacion.citas ?? []; setConfirmacion(null); void guardar(citas); }}
       onNo={() => { setConfirmacion(null); setMensaje('No se realizaron cambios.'); }} />}

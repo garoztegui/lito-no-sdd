@@ -32,8 +32,9 @@ test('el administrador bloquea y libera un horario en la agenda', async ({ page 
     await bloqueos.getByRole('button', { name: 'Bloquear horario' }).focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('p')).toHaveText('Bloqueo guardado.');
-    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     idBloqueo = sql(`select id from private.bloqueos where fecha = '${fecha}' and hora_inicio = 12 and hora_fin = 13`);
+    await expect(page.getByRole('dialog', { name: 'Aviso' }).locator('img')).toHaveAttribute('src', '/images/lito-aviso-positivo.png');
+    await page.getByRole('dialog', { name: 'Aviso' }).getByRole('button', { name: 'Aceptar' }).click();
     expect(idBloqueo).toMatch(/^[0-9a-f-]{36}$/);
     expect(sql(`select private.inicio_disponible(('${fecha}'::timestamp + interval '12 hours') at time zone 'America/Montevideo')`)).toBe('f');
     await page.goto('/agenda-admin?seccion=bloqueos');
