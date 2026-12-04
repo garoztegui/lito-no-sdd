@@ -53,6 +53,12 @@ test('el administrador consulta la agenda y un cliente no puede acceder', async 
     await page.getByRole('button', { name: 'Volver al menú' }).click();
     await expect(page.getByRole('link', { name: 'Ver agenda' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Volver al menú' })).toHaveCount(0);
+    for (const ancho of [390, 320]) {
+      await page.setViewportSize({ width: ancho, height: 844 });
+      const menu = page.getByRole('navigation', { name: 'Opciones de administración' });
+      const dimensiones = await menu.evaluate(elemento => ({ menu: elemento.getBoundingClientRect().width, contenedor: elemento.parentElement!.getBoundingClientRect().width }));
+      expect(dimensiones.menu).toBeCloseTo(dimensiones.contenedor, 0);
+    }
     await page.getByRole('link', { name: 'Ver agenda' }).click();
     await expect(page.getByRole('heading', { name: 'Agenda administrativa' })).toBeVisible();
     const fechaCita = sql(`select to_char(inicio at time zone 'America/Montevideo', 'YYYY-MM-DD') from public.citas where cliente_id = (select id from auth.users where email = '${email}')`).toString().split('\n').map(linea => linea.trim()).find(linea => /^\d{4}-\d{2}-\d{2}$/.test(linea));
