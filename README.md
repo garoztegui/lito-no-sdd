@@ -78,6 +78,19 @@ El proyecto de producción existente se llama `lito-reservas-v2`. Si se crea uno
 
 Para trabajar con un proyecto alojado, consultá `npx supabase --help` y la [guía de migraciones de Supabase](https://supabase.com/docs/guides/deployment/database-migrations). La CLI incluida es v3 y distingue explícitamente operaciones locales y alojadas. Antes de aplicar cambios a producción, comprobá proyecto, migraciones pendientes y respaldo; no uses una base de producción para pruebas.
 
+### Migraciones: Preview antes de Production
+
+Preview utiliza el proyecto `lito-reservas-preview` (`smeyaujkcuhvaufxmhaz`) y la rama `preview`. Production utiliza `lito-reservas-v2` (`xywibioktysudyxohbdu`) y la rama `master`. Preview tiene una copia de los datos y usuarios de prueba, URLs de autenticación propias y claves de Supabase separadas en Vercel. Queda pendiente configurar el proveedor Google y la contraseña de Gmail para Preview.
+
+El vencimiento de solicitudes se ejecuta en la base Preview. Los envíos programados de agenda y recordatorios están desactivados en Preview hasta configurar destinos y secretos propios. El correo de la aplicación requiere configurar su contraseña en las variables de Preview; el SMTP de Supabase Auth se configura por separado.
+
+1. Versioná la migración en `supabase/migrations` y probala primero en la base local. Verificá qué datos existentes modifica y cómo se recuperaría el sistema ante un fallo.
+2. Con la CLI autenticada y el acceso autorizado al proyecto Preview, consultá su historial con `npx supabase migration list --remote=smeyaujkcuhvaufxmhaz` y revisá los cambios pendientes con `npx supabase db push --remote=smeyaujkcuhvaufxmhaz --dry-run --skip-vault`.
+3. Comprobá que el proyecto y las migraciones sean los esperados. Aplicá en Preview con `npx supabase db push --remote=smeyaujkcuhvaufxmhaz --skip-vault`, desplegá la rama `preview` y verificá el flujo con datos de prueba.
+4. Antes de Production, verificá el respaldo y repetí la consulta de historial y el `--dry-run` con `--remote=xywibioktysudyxohbdu`. Aplicá solo las migraciones verificadas y desplegá `master` en el orden requerido por el cambio.
+
+Los historiales locales y de Production tienen versiones diferentes para algunas migraciones ya aplicadas. Conciliá esas diferencias con evidencia antes de usar `db push`; no las reapliques ni repares el historial a ciegas. Mantené las contraseñas, los secretos y las copias de datos fuera de Git. La [documentación de Supabase](https://supabase.com/docs/guides/deployment/database-migrations) describe el flujo de migraciones.
+
 ## Correos de la aplicación
 
 La cuenta oficial de Google de LITO es `reservas.lito@gmail.com`.
