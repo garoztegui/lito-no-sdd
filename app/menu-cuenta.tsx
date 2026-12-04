@@ -83,7 +83,7 @@ export default function MenuCuenta() {
       <div className="menu-cuenta-opciones">
         <a href="/como-funciona">¿Cómo funciona?</a>
         {esCliente && <><a href="/ubicacion">Ubicación</a><a href="/medios-de-pago-y-contacto">Medios de pago y contacto</a></>}
-        <a href={`https://wa.me/?text=${encodeURIComponent(recomendacion)}`} target="_blank" rel="noopener noreferrer">Recomendar a LITO!</a>
+        <a href={`https://api.whatsapp.com/send/?text=${encodeURIComponent(recomendacion)}`} target="_blank" rel="noopener noreferrer">Recomendar a LITO!</a>
         <a href="/configuracion">Configuración</a>
         <button type="button" onClick={() => void cerrarSesion()} disabled={cerrando}>{cerrando ? 'Cerrando sesión...' : 'Cerrar sesión'}</button>
       </div>

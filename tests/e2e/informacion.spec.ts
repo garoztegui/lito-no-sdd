@@ -30,9 +30,10 @@ async function verificarRecomendacion(page: Page) {
   const enlace = page.getByRole('link', { name: 'Recomendar a LITO!' });
   await expect(enlace).toBeVisible();
   const destino = new URL((await enlace.getAttribute('href'))!);
-  expect(destino.origin).toBe('https://wa.me');
-  expect(destino.pathname).toBe('/');
+  expect(destino.origin).toBe('https://api.whatsapp.com');
+  expect(destino.pathname).toBe('/send/');
   expect(destino.searchParams.get('text')).toContain('https://lito-reservas.vercel.app');
+  expect(destino.searchParams.get('text')).toContain('😊');
   expect(destino.searchParams.get('text')).toContain('💆');
 }
 
