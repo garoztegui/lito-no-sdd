@@ -11,6 +11,14 @@ monedas.
 Los proyectos de producción son `lito-reservas` en Vercel y
 `lito-reservas-v2` en Supabase.
 
+Producción contiene usuarios y citas reales. Desplegar y verificar primero cada
+cambio en Preview (`https://lito-reservas-preview.vercel.app`, rama `preview`,
+Supabase `lito-reservas-preview`), usando datos de prueba. Antes de **cada**
+despliegue a producción desde `master`, pedir confirmación explícita al usuario
+y esperar su respuesta, incluso si ya solicitó el despliegue. Presentar qué
+versión se publicará y el resultado de las pruebas en Preview. No usar los
+usuarios ni las citas reales para pruebas.
+
 El administrador se configura manualmente mediante su bandera en la base de
 datos; por ahora no hay gestión de accesos administrativos. Para registrarse se
 solicitan nombre completo, email, teléfono, sexo y contraseña. Un servicio no

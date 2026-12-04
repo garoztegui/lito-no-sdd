@@ -80,9 +80,11 @@ Para trabajar con un proyecto alojado, consultá `npx supabase --help` y la [gu�
 
 ### Migraciones: Preview antes de Production
 
-Preview utiliza el proyecto `lito-reservas-preview` (`smeyaujkcuhvaufxmhaz`) y la rama `preview`. Production utiliza `lito-reservas-v2` (`xywibioktysudyxohbdu`) y la rama `master`. Preview tiene una copia de los datos y usuarios de prueba, URLs de autenticación propias y claves de Supabase separadas en Vercel. Queda pendiente configurar el proveedor Google y la contraseña de Gmail para Preview.
+Preview utiliza el proyecto `lito-reservas-preview` (`smeyaujkcuhvaufxmhaz`) y la rama `preview`. Production utiliza `lito-reservas-v2` (`xywibioktysudyxohbdu`) y la rama `master`. Preview se creó con una copia de los datos y usuarios de prueba disponibles en ese momento, URLs de autenticación propias y claves de Supabase separadas en Vercel. Las bases no se sincronizan automáticamente.
 
-El vencimiento de solicitudes se ejecuta en la base Preview. Los envíos programados de agenda y recordatorios están desactivados en Preview hasta configurar destinos y secretos propios. El correo de la aplicación requiere configurar su contraseña en las variables de Preview; el SMTP de Supabase Auth se configura por separado.
+**Production contiene usuarios y citas reales.** Desplegá y verificá primero cada cambio con datos de prueba en [Preview](https://lito-reservas-preview.vercel.app). Antes de cada despliegue a Production, solicitá al usuario una confirmación explícita, indicando la versión y el resultado de las pruebas en Preview, y esperá su respuesta incluso si ya pidió el despliegue. No uses usuarios ni citas reales para pruebas.
+
+El vencimiento de solicitudes se ejecuta en la base Preview. Los envíos programados de agenda y recordatorios están desactivados en Preview hasta configurar destinos y secretos propios. La aplicación usa la misma cuenta de Gmail en ambos ambientes; el SMTP de Supabase Auth se configura por separado.
 
 1. Versioná la migración en `supabase/migrations` y probala primero en la base local. Verificá qué datos existentes modifica y cómo se recuperaría el sistema ante un fallo.
 2. Con la CLI autenticada y el acceso autorizado al proyecto Preview, consultá su historial con `npx supabase migration list --remote=smeyaujkcuhvaufxmhaz` y revisá los cambios pendientes con `npx supabase db push --remote=smeyaujkcuhvaufxmhaz --dry-run --skip-vault`.
