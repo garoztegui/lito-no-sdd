@@ -26,11 +26,11 @@ function sql(consulta: string) {
   return execFileSync('docker', ['exec', '-i', 'supabase_db_litov2', 'psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-tAc', consulta], { encoding: 'utf8' }).trim();
 }
 
-async function verificarRecomendacion(page: Page) {
+async function verificarRecomendacion(page: Page, plataforma: 'web' | 'api') {
   const enlace = page.getByRole('link', { name: 'Recomendar a LITO!' });
   await expect(enlace).toBeVisible();
   const destino = new URL((await enlace.getAttribute('href'))!);
-  expect(destino.origin).toBe('https://api.whatsapp.com');
+  expect(destino.origin).toBe(`https://${plataforma}.whatsapp.com`);
   expect(destino.pathname).toBe('/send/');
   expect(destino.searchParams.get('text')).toContain('https://lito-reservas.vercel.app');
   expect(destino.searchParams.get('text')).toContain('😊');
@@ -40,13 +40,14 @@ async function verificarRecomendacion(page: Page) {
 test('el cliente consulta las tres secciones desde el menú en celular', async ({ page }) => {
   const email = `informacion-${crypto.randomUUID()}@example.test`;
   try {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)' }));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.route('https://maps.google.com/**', route => route.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>Mapa de prueba</body></html>' }));
     await registrar(page, email);
     await page.locator('.menu-cuenta summary').click();
     const opciones = page.locator('.menu-cuenta-opciones');
     await expect(opciones.locator('a').first()).toHaveText('¿Cómo funciona?');
-    await verificarRecomendacion(page);
+    await verificarRecomendacion(page, 'api');
     await opciones.getByRole('link', { name: '¿Cómo funciona?' }).click();
     await expect(page.getByRole('heading', { name: '¿Cómo funciona?' })).toBeVisible();
     await expect(page.getByText(/4 horas/).first()).toBeVisible();
@@ -88,7 +89,7 @@ test('el administrador ve la ayuda pero no las opciones exclusivas de clientes',
     await expect(page.getByRole('link', { name: 'Ver agenda' })).toBeVisible();
     await page.locator('.menu-cuenta summary').click();
     await expect(page.getByRole('link', { name: '¿Cómo funciona?' })).toBeVisible();
-    await verificarRecomendacion(page);
+    await verificarRecomendacion(page, 'web');
     await expect(page.getByRole('link', { name: 'Ubicación', exact: true })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Medios de pago y contacto' })).toHaveCount(0);
     await page.getByRole('link', { name: '¿Cómo funciona?' }).click();
