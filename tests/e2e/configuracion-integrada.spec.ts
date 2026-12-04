@@ -108,7 +108,7 @@ test('el administrador guarda las preferencias, contacto y plazos en sus seccion
     await page.goto('/como-funciona');
     await expect(page.getByText('Las solicitudes y propuestas pendientes vencen 6 horas antes', { exact: false })).toBeVisible();
     await expect(page.getByText('Puedes cancelar una cita cuando faltan más de 18 horas', { exact: false })).toBeVisible();
-    await page.getByRole('button', { name: 'Volver al inicio' }).click();
+    await page.getByRole('button', { name: 'Volver al menú' }).click();
     await expect(page).toHaveURL('/');
   } finally {
     if (id && /^[0-9a-f-]{36}$/.test(id)) {

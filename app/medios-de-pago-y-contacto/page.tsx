@@ -15,7 +15,7 @@ export default async function MediosDePagoYContacto() {
   if (errorCuentas || !cuentas) throw new Error('No se pudieron cargar las cuentas bancarias.');
   return <main className="container">
     <h1>Medios de pago y contacto</h1>
-    <BotonVolver href="/">Volver al inicio</BotonVolver>
+    <BotonVolver href="/">Volver al menú</BotonVolver>
     <section className="informacion" aria-label="Contacto y medios de pago">
       <h2>Contacto de Lito</h2>
       <p>Teléfono: <TelefonoWhatsApp telefono={contacto.telefono} /></p>

@@ -16,7 +16,7 @@ export default async function HistorialCliente({ params }: { params: Promise<{ i
   const acceso = await accesoAdministrador();
   if (acceso.estado !== 'autorizado') return <main className="container"><h1>Cliente</h1>
     {acceso.estado === 'error' ? <ModalInformativo mensaje="No se pudo comprobar el acceso. Intentá nuevamente." /> : <p>{acceso.estado === 'sin_sesion' ? 'Ingresá con una cuenta de administrador para consultar clientes.' : acceso.estado === 'sin_acceso' ? 'No tenés acceso a esta sección.' : 'No se pudo comprobar el acceso. Intentá nuevamente.'}</p>}
-    <BotonVolver href="/">Volver al inicio</BotonVolver></main>;
+    <BotonVolver href="/">Volver al menú</BotonVolver></main>;
 
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return <main className="container"><h1>Cliente</h1><p>No se encontró el cliente.</p><BotonVolver href="/agenda-admin/clientes">Volver a clientes</BotonVolver></main>;

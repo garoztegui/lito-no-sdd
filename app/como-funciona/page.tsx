@@ -28,7 +28,7 @@ export default function ComoFunciona() {
   }, []);
   return <main className="container">
     <h1>¿Cómo funciona?</h1>
-    <BotonVolver href="/">Volver al inicio</BotonVolver>
+    <BotonVolver href="/">Volver al menú</BotonVolver>
     <section className="informacion" aria-label="Cómo reservar una cita">
       <h2>{esAdministrador ? '¿Cómo funciona para el usuario?' : 'Tu cita, paso a paso ✨'}</h2>
       {error ? <ModalInformativo mensaje="No se pudieron cargar los plazos." /> : !plazos ? <p>Cargando plazos...</p> : <ol>

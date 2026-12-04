@@ -26,7 +26,7 @@ export default async function CitasPendientes({ searchParams }: { searchParams: 
     return <main className="container">
       <h1>{titulo}</h1>
       {acceso.estado === 'error' ? <ModalInformativo mensaje={mensajes.error} /> : <p>{mensajes[acceso.estado]}</p>}
-      <BotonVolver href="/">Volver al inicio</BotonVolver>
+      <BotonVolver href="/">Volver al menú</BotonVolver>
     </main>;
   }
 
@@ -51,7 +51,7 @@ export default async function CitasPendientes({ searchParams }: { searchParams: 
 
   return <main className="container">
     <h1>{titulo}</h1>
-    <BotonVolver href="/agenda-admin">Volver a administración</BotonVolver>
+    <BotonVolver href="/agenda-admin">Volver al menú</BotonVolver>
     {mensaje && !citaConConflicto && <ModalInformativo mensaje={mensaje} />}
     <section className="lista-clientes" aria-label={titulo}>
       {error ? <>

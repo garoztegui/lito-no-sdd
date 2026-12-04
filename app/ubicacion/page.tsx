@@ -12,7 +12,7 @@ export default async function Ubicacion() {
   if (error || !contacto) throw new Error('No se pudo cargar la dirección.');
   return <main className="container">
     <h1>Ubicación</h1>
-    <BotonVolver href="/">Volver al inicio</BotonVolver>
+    <BotonVolver href="/">Volver al menú</BotonVolver>
     <section className="informacion" aria-label="Dirección de LITO">
       <h2>¿Dónde estamos?</h2>
       <p>{contacto.direccion}</p>

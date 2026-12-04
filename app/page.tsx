@@ -18,8 +18,8 @@ export default function Home() {
   const [mensaje, setMensaje] = useState('');
   const [registroAbierto, setRegistroAbierto] = useState(false);
   const dialogoRegistro = useRef<HTMLDialogElement>(null);
-  const [emailUsuario, setEmailUsuario] = useState<string | null>(null);
-  const ingresado = emailUsuario !== null;
+  const [emailUsuario, setEmailUsuario] = useState<string | null | undefined>(undefined);
+  const ingresado = typeof emailUsuario === 'string';
   const [errorIngreso, setErrorIngreso] = useState('');
   const [registrando, setRegistrando] = useState(false);
   const [ingresando, setIngresando] = useState(false);
@@ -34,7 +34,7 @@ export default function Home() {
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     );
-    supabase.auth.getUser().then(({ data }) => setEmailUsuario(data.user?.email ?? null));
+    supabase.auth.getUser().then(({ data }) => setEmailUsuario(data.user?.email ?? null)).catch(() => setEmailUsuario(null));
     const { data: { subscription } } = supabase.auth.onAuthStateChange(event => {
       if (event === 'SIGNED_OUT') {
         setEmailUsuario(null);
@@ -115,6 +115,8 @@ export default function Home() {
       setRegistroAbierto(false);
     }
   }
+
+  if (emailUsuario === undefined) return <main className="container"><p role="status">Comprobando sesión...</p></main>;
 
   return (
     <main className="container">

@@ -6,5 +6,5 @@ import ConfiguracionPlazos from '../configuracion-plazos';
 import ConfiguracionCuentas from '../configuracion-cuentas';
 
 export default function Configuracion() {
-  return <main className="container"><h1>Mi cuenta</h1><BotonVolver href="/">Volver al inicio</BotonVolver><ConfiguracionCliente /><PreferenciaAgendaDiaria /><ConfiguracionContacto /><ConfiguracionCuentas /><ConfiguracionPlazos /></main>;
+  return <main className="container"><h1>Mi cuenta</h1><BotonVolver href="/">Volver al menú</BotonVolver><ConfiguracionCliente /><PreferenciaAgendaDiaria /><ConfiguracionContacto /><ConfiguracionCuentas /><ConfiguracionPlazos /></main>;
 }

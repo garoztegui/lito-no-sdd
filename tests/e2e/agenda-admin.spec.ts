@@ -22,6 +22,16 @@ test('el administrador consulta la agenda y un cliente no puede acceder', async 
     sql(`insert into public.citas (cliente_id, inicio, servicio, estado) select id, now() + interval '300 days', 'Espalda', 'confirmada' from auth.users where email = '${email}'`);
     await page.goto('/');
     for (const nombre of ['Ver agenda', 'Listado de usuarios', 'Modificar horarios disponibles', 'Bloquear horarios', 'Administrar servicios']) await expect(page.getByRole('link', { name: nombre })).toBeVisible();
+    await page.goto('/configuracion');
+    let liberarSesion!: () => void;
+    const esperaSesion = new Promise<void>(resolve => { liberarSesion = resolve; });
+    await page.route('**/auth/v1/user', async route => { await esperaSesion; await route.continue(); });
+    await page.getByRole('button', { name: 'Volver al menú' }).click();
+    await expect(page.getByText('Comprobando sesión...')).toBeVisible();
+    await expect(page.getByRole('form', { name: 'Iniciar sesión' })).toHaveCount(0);
+    liberarSesion();
+    await expect(page.getByRole('link', { name: 'Ver agenda' })).toBeVisible();
+    await page.unroute('**/auth/v1/user');
     await page.getByText(nombreAdmin, { exact: true }).click();
     await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
     await page.getByText(nombreAdmin, { exact: true }).click();
@@ -38,6 +48,11 @@ test('el administrador consulta la agenda y un cliente no puede acceder', async 
     await expect(page.getByRole('link', { name: 'Ver agenda' })).toBeVisible();
     await page.reload();
     for (const nombre of ['Ver agenda', 'Listado de usuarios', 'Modificar horarios disponibles', 'Bloquear horarios', 'Administrar servicios']) await expect(page.getByRole('link', { name: nombre })).toBeVisible();
+    await page.getByRole('link', { name: 'Ver agenda' }).click();
+    await expect(page.getByRole('heading', { name: 'Agenda administrativa' })).toBeVisible();
+    await page.getByRole('button', { name: 'Volver al menú' }).click();
+    await expect(page.getByRole('link', { name: 'Ver agenda' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Volver al menú' })).toHaveCount(0);
     await page.getByRole('link', { name: 'Ver agenda' }).click();
     await expect(page.getByRole('heading', { name: 'Agenda administrativa' })).toBeVisible();
     const fechaCita = sql(`select to_char(inicio at time zone 'America/Montevideo', 'YYYY-MM-DD') from public.citas where cliente_id = (select id from auth.users where email = '${email}')`).toString().split('\n').map(linea => linea.trim()).find(linea => /^\d{4}-\d{2}-\d{2}$/.test(linea));

@@ -11,7 +11,7 @@ export default async function Clientes() {
   const acceso = await accesoAdministrador();
   if (acceso.estado !== 'autorizado') return <main className="container"><h1>Clientes</h1>
     {acceso.estado === 'error' ? <ModalInformativo mensaje="No se pudo comprobar el acceso. Intentá nuevamente." /> : <p>{acceso.estado === 'sin_sesion' ? 'Ingresá con una cuenta de administrador para consultar los clientes.' : acceso.estado === 'sin_acceso' ? 'No tenés acceso a esta sección.' : 'No se pudo comprobar el acceso. Intentá nuevamente.'}</p>}
-    <BotonVolver href="/">Volver al inicio</BotonVolver></main>;
+    <BotonVolver href="/">Volver al menú</BotonVolver></main>;
 
   const clientes: Cliente[] = [];
   let error = false;
@@ -23,7 +23,7 @@ export default async function Clientes() {
     if ((resultado.data ?? []).length < porPagina) break;
   }
   clientes.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es-UY', { sensitivity: 'base' }) || a.id.localeCompare(b.id));
-  return <main className="container clientes-admin"><h1>Clientes</h1><BotonVolver href="/agenda-admin">Volver a la agenda administrativa</BotonVolver>
+  return <main className="container clientes-admin"><h1>Clientes</h1><BotonVolver href="/agenda-admin">Volver al menú</BotonVolver>
     <section className="lista-clientes" aria-label="Lista de clientes">
       {error ? <><ModalInformativo mensaje="No se pudieron cargar los clientes. Intentá nuevamente." /><Link href="/agenda-admin/clientes">Reintentar</Link></> :
         clientes.length === 0 ? <p>No hay clientes registrados.</p> :
